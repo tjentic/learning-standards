@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "learning",
+  "description": "Teach a concept from the learner's map, then quiz it with a rubric and a deterministic record.",
+  "author": { "name": "Tommy Seery" }
+}
