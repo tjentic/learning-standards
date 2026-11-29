@@ -1,7 +1,0 @@
-{
-  "name": "tjentic-learning",
-  "owner": { "name": "TJentic" },
-  "plugins": [
-    { "name": "learning", "source": "./" }
-  ]
-}

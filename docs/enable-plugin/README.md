@@ -12,11 +12,13 @@ Ask Claude to quiz you on a concept, or invoke `/learning:quiz`.
 
 ## Install from the marketplace
 
+Every tjentic plugin is installed from one marketplace, `tjentic/marketplace`, as `<name>@tjentic`. The marketplace pins the commit of each plugin, so you get the version it has reviewed.
+
 **Claude Code.**
 
 ```sh
-claude plugin marketplace add tjentic/learning-standards
-claude plugin install learning@tjentic-learning --scope local
+claude plugin marketplace add tjentic/marketplace
+claude plugin install learning@tjentic --scope local
 ```
 
 Open a fresh session in the project.
@@ -24,37 +26,43 @@ Open a fresh session in the project.
 **Codex.**
 
 ```sh
-codex plugin marketplace add https://github.com/tjentic/learning-standards.git
-codex plugin add learning@tjentic-learning
+codex plugin marketplace add tjentic/marketplace
+codex plugin add learning@tjentic
 ```
 
-The Codex install enables the plugin for your user. To scope it to one trusted project, set `enabled = false` under `[plugins."learning@tjentic-learning"]` in the user config, and `enabled = true` under the same table in the project's `.codex/config.toml`. Start or resume a session, then select `learning:quiz` from the skill picker.
+The Codex install enables the plugin for your user. To scope it to one trusted project, set `enabled = false` under `[plugins."learning@tjentic"]` in the user config, and `enabled = true` under the same table in the project's `.codex/config.toml`. Start or resume a session, then select `learning:quiz` from the skill picker.
 
 ## Select it in a project
 
-A project selects the plugin the way it selects any publisher: it declares the marketplace and enables the plugin in the host's project settings.
+A project selects the plugin by name only: it declares the `tjentic` marketplace and enables `learning@tjentic` in the host's project settings. The project holds no version. The marketplace's pin decides it.
 
 ```json
 {
   "extraKnownMarketplaces": {
-    "tjentic-learning": {
-      "source": { "source": "github", "repo": "tjentic/learning-standards" }
+    "tjentic": {
+      "source": { "source": "github", "repo": "tjentic/marketplace" }
     }
   },
-  "enabledPlugins": { "learning@tjentic-learning": true }
+  "enabledPlugins": { "learning@tjentic": true }
 }
 ```
 
 That is `.claude/settings.json` for Claude Code. For Codex, use `.codex/config.toml`:
 
 ```toml
-[marketplaces.tjentic-learning]
+[marketplaces.tjentic]
 source_type = "git"
-source = "https://github.com/tjentic/learning-standards.git"
+source = "https://github.com/tjentic/marketplace.git"
 
-[plugins."learning@tjentic-learning"]
+[plugins."learning@tjentic"]
 enabled = true
 ```
+
+`repo-standards apply . --select learning` from [plugin-template](https://github.com/tjentic/plugin-template) writes both files for you.
+
+## Register a new plugin
+
+This repository no longer publishes a marketplace of its own. The plugin is listed in [`plugins.toml`](https://github.com/tjentic/marketplace/blob/main/plugins.toml) in `tjentic/marketplace`, which pins the commit clients install.
 
 ## Install the command for a terminal
 
