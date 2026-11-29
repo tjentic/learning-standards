@@ -1,0 +1,50 @@
+---
+name: quiz
+description: Ask the learner a question about a concept, judge their answer against its checklist, and record the result. Use when the learner asks to be quizzed, wants a debrief on finished work, has a review due, or says they are struggling with a concept.
+---
+
+# Quiz a concept
+
+Ask one question, judge the answer one checklist point at a time, and record it through the tool. The tool decides the verdict, the status and the schedule. Your judgement is only whether each point is met, in the learner's own words.
+
+## Run the tool
+
+The tool is the `learning` command. If it is not on `PATH`, run it with
+`uvx --from <plugin root>/packages/learning learning`, where the plugin root is two directories above the folder that holds this `SKILL.md`. Always pass `--json`. The subject is the language, such as `rust`.
+
+## Ask
+
+1. Run `learning next <subject> --json`. If it reports an open question, resume that question; the tool refuses a new one until it is closed. Otherwise run `learning ask <subject> --json`, which picks the concept and its next bank question.
+2. For a debrief after finished work, choose a concept from `learning show <subject> --json` that the work actually used, and write one question about a decision in that work. Offer it with an explicit Skip option, and run `learning ask <subject> --concept <id> --question "<text>" --json` only once the learner accepts. Debrief only when the learner asked for one or their project has opted in.
+3. Put the printed `question.question` to the learner and wait. Do not teach, hint or reveal the checks first. If they ask for a hint, give one and remember to pass `--hinted`.
+
+## Judge
+
+`lesson.concept.checks` is the rubric. Judge every check, and no others, from the learner's answer alone:
+
+- **met** means the answer asserts the point correctly, in any wording.
+- **missed** means it is absent, wrong or only implied. Credit nothing the learner did not say, and nothing you said or hinted.
+
+Every check id goes in exactly one of the two lists. The tool rejects missing, unknown or repeated ids.
+
+Then explain each missed point, using `lesson.concept.approach` and `lesson.teaching`.
+
+## Record
+
+Run the tool as one command with the learner's answer in their own words, trimmed to what they said:
+
+```text
+learning record <subject> <question id> --answer "<their answer>" --met <ids> --missed <ids> --judge <your model id> [--hinted] --json
+```
+
+Separate ids with commas, and pass `--met ""` or `--missed ""` for an empty list. Never pass a verdict: the tool computes it. The exchange ends only when the tool prints the concept's new `progress`. Tell the learner their status and the date of the next review.
+
+- If the learner declines or cannot answer, run `learning record <subject> <question id> --skipped --json`. A skip is not evidence.
+- If the learner says they are struggling with a concept, run `learning struggling <subject> <concept> --json`.
+- For reviews, `learning due --json` lists open questions first, then what is due today.
+
+## Never
+
+- Edit, create or delete a file in the record repository. The record is append-only, and the tool's CI flags a hand edit.
+- Record an answer you did not receive, or record that something was taught or a task finished.
+- State a status or a due date the tool did not print.
