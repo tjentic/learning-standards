@@ -1,6 +1,6 @@
 # Enable the learning plugin
 
-The plugin supplies the skills `learning:explain` and `learning:quiz`. It has no session hook and loads no conventions, so enabling it costs nothing until the learner asks to learn or to be quizzed. The skills run the `learning` tool, which needs [uv](https://docs.astral.sh/uv/) and a signed-in [gh](https://cli.github.com/) on the host.
+The plugin supplies the skills `learning:explain` and `learning:quiz`. It has no session hook and loads no conventions. An agent doesn't teach or quiz unasked while it builds. Afterwards it offers a [lesson on the finished change](../../plugins/learning/skills/tasks/explain/SKILL.md#while-you-write-code), and the learner can ask to learn or to be quizzed at any time. The skills run the `learning` tool, which needs [uv](https://docs.astral.sh/uv/) and a signed-in [gh](https://cli.github.com/) on the host.
 
 To try the local checkout in Claude Code, pass its path:
 
