@@ -5,7 +5,7 @@ The plugin supplies the skills `learning:explain` and `learning:quiz`. It has no
 To try the local checkout in Claude Code, pass its path:
 
 ```sh
-claude --plugin-dir /path/to/learning-standards
+claude --plugin-dir /path/to/learning-standards/plugins/learning
 ```
 
 Ask Claude to quiz you on a concept, or invoke `/learning:quiz`.
@@ -66,7 +66,7 @@ This repository no longer publishes a marketplace of its own. The plugin is list
 
 ## Install the command for a terminal
 
-The skills find the tool inside the plugin. To run `learning` in a plain terminal too, install it:
+The skills fetch the tool from this repository's Git location when `learning` is not on `PATH`. To run `learning` in a plain terminal too, install it:
 
 ```sh
 uv tool install "git+https://github.com/tjentic/learning-standards#subdirectory=packages/learning"

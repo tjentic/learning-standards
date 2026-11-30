@@ -10,7 +10,7 @@ Ask one question, judge the answer one checklist point at a time, and record it 
 ## Run the tool
 
 The tool is the `learning` command. If it is not on `PATH`, run it with
-`uvx --from <plugin root>/packages/learning learning`, where the plugin root is two directories above the folder that holds this `SKILL.md`. Always pass `--json`. The subject is the language, such as `rust`.
+`uvx --from "git+https://github.com/tjentic/learning-standards#subdirectory=packages/learning" learning`. Always pass `--json`. The subject is the language, such as `rust`.
 
 ## Ask
 
