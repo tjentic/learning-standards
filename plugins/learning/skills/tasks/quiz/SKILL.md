@@ -1,6 +1,6 @@
 ---
 name: quiz
-description: Ask the learner a question about a concept, judge their answer against its checklist, and record the result. Use when you finish writing a piece of code in a project that selects learning, or when the learner asks to be quizzed, wants a debrief on finished work, has a review due, or says they are struggling with a concept.
+description: Ask the learner a question about a concept, judge their answer against its checklist, and record the result. Use after each chunk of a lesson on a finished change, or when the learner asks to be quizzed, wants a debrief on finished work, has a review due, or says they are struggling with a concept. Never use it unasked while you write their code.
 ---
 
 # Quiz a concept
@@ -15,7 +15,7 @@ The tool is the `learning` command. If it is not on `PATH`, run it with
 ## Ask
 
 1. Run `learning next <subject> --json`. If it reports an open question, resume that question; the tool refuses a new one until it is closed. Otherwise run `learning ask <subject> --json`, which picks the concept and its next bank question.
-2. For a debrief, choose a concept from `learning show <subject> --json` that the work actually used, preferring one taught for it, and write one question about a decision in that work. Offer it with an explicit Skip option, and run `learning ask <subject> --concept <id> --question "<text>" --json` only once the learner accepts. Offer one debrief after each piece of code you write in a project that selects learning, and whenever the learner asks for one. Never offer one in the middle of a piece, and never more than one for a piece. Why: one question while the code is fresh checks the lesson without stalling the work, and a skipped question costs nothing. Source: Tommy, 2026-11-30.
+2. For a debrief, choose a concept from `learning show <subject> --json` that the work actually used, preferring one taught for it, and write one question about a decision in that work. Offer it with an explicit Skip option, and run `learning ask <subject> --concept <id> --question "<text>" --json` only once the learner accepts. Offer one debrief after each chunk of a [lesson on a finished change](../explain/SKILL.md#lesson-on-a-finished-change), about that chunk, and whenever the learner asks for one. Unasked, never offer one in the middle of a chunk, more than one for a chunk, or any while you write the learner's project. Why: one question straight after an explanation checks it, a skipped question costs nothing, and a question during the build stops it. Source: Tommy, 2026-11-30.
 3. Put the printed `question.question` to the learner and wait. Do not teach, hint or reveal the checks first. If they ask for a hint, give one and remember to pass `--hinted`.
 
 ## Judge
