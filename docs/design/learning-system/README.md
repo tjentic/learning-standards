@@ -2,7 +2,7 @@
 
 | Fact | Value |
 | --- | --- |
-| Status | Proposed 30 Nov 2026, for Tommy's approval, except that he has decided who writes the code ([7.4](#74-who-writes-the-code)). It revises the version agreed and built on 29 Nov 2026; the [change log](#16-status-and-change-log) says what changed |
+| Status | Proposed 30 Nov 2026. Tommy decided every question it raised the same day ([15](#15-questions-decided)), including who writes the code ([7.4](#74-who-writes-the-code)). It revises the version agreed and built on 29 Nov 2026; the [change log](#16-status-and-change-log) says what changed |
 | Owner | Tommy Seery |
 | Scope | The `learn` and `tutor` skills and the `learning` tool in this repository, the concept map each language publisher holds, and Tommy's private record repository, which also holds his settings |
 | Built so far | The 29 Nov version: `packages/learning/`, `plugins/learning/` (skills `explain` and `quiz`), the Rust concept map and Tommy's record repository |
@@ -344,7 +344,7 @@ Both commands work from a checkout today: run on 30 Nov against `packages/learni
 - Learning is personal: it teaches one person from his record.
 - TJentic selects `learning@tjentic` in its shared settings ([tjentic#36](https://github.com/tjentic/tjentic/pull/36)). Another contributor gets two skills that find no record and say so, and nothing else.
 - TJentic's vision gives personal plugins a home in the clone's `.git/tjentic/config.toml`, which TJ will read from its core step 2a. Plain clients never read it.
-- Recommended: keep the shared selection now, and move it to the personal layer once TJ reads it. Tommy decides ([open questions](#15-open-questions)).
+- Recommended: keep the shared selection now, and move it to the personal layer once TJ reads it. Decided by Tommy, 30 Nov 2026 ([15](#15-questions-decided)).
 
 ---
 
@@ -361,7 +361,7 @@ Recommended: keep Python on py-fsrs. It exists with 130 passing tests, `uvx` run
 | --- | --- | --- | --- |
 | Python on py-fsrs, as built | Exists with 130 passing tests on Linux and Windows. `uvx` runs it with no install. TJentic's core rebuild keeps Python in publishers' scripts. py-fsrs is the most depended-on maintained scheduler in Python | Tommy is learning Rust, not Python | Recommended |
 | Rust on the fsrs crate, ported now | TJentic's language, and the crate Anki uses | Rewrites a working tool before he knows the concepts it needs. Every machine needs a release binary or a Rust toolchain, since `cargo install` compiles ndarray and rayon. Nothing would work tomorrow | Rejected |
-| Rust, later, written by an agent | TJentic's language. Small, specified by its commands and the golden replay, and checkable | Costs a rewrite of a working tool. He would review it, not write it, so he needs the error-handling, traits and modules areas to read it | [Open question](#15-open-questions) |
+| Rust, later, written by an agent | TJentic's language. Small, specified by its commands and the golden replay, and checkable | Costs a rewrite of a working tool. He would review it, not write it, so he needs the error-handling, traits and modules areas to read it | [Decided](#15-questions-decided) |
 | Inside TJ, as `tj learn` | TJ is Rust | Breaks "it works without TJentic" | Rejected |
 
 </details>
@@ -528,7 +528,7 @@ Never in the middle of a piece: a question waits for the piece's end.
 | The answer is his own words | The skill's rule without TJ. With TJ, the answer is his turns as TJ received them, and an agent's shell can't write (L4, [7.6](#76-what-tjentic-adds)) |
 | The record is only appended to | `learning verify` in the record's CI (agreed 29 Nov) |
 
-With `writes-code = "never"`, he writes no code, so the question doesn't arise. With `second-use`, code he writes is not evidence either in this version: a question about it is, because his answer is his words. [Open question](#15-open-questions).
+With `writes-code = "never"`, he writes no code, so the question doesn't arise. With `second-use`, code he writes is not evidence either in this version: a question about it is, because his answer is his words ([15](#15-questions-decided)).
 
 ### 7.4 Who writes the code
 
@@ -791,20 +791,19 @@ The [Python design checklist](https://github.com/tjentic/python-standards/blob/5
 
 ---
 
-## 15. Open questions
+## 15. Questions decided
 
-Decided: **who writes the code**. Tommy writes none by default, and `writes-code` in `settings.toml` says otherwise ([7.4](#74-who-writes-the-code)). Source: Tommy, 30 Nov 2026.
+Each question carries the recommendation an independent review made. On 30 Nov 2026 Tommy accepted each as recommended, and answered "who writes the code" with his own decision.
 
-Each question below carries the recommendation an independent review made, for Tommy to accept or change.
-
-- [ ] **Placement test?** Recommended: keep "no placement test" (29 Nov). The warm-up does the same job over the first days, driven by the code. (owner: Tommy)
-- [ ] **How often may `tutor` interrupt?** Recommended: once per piece, with Skip offered, as [#5](https://github.com/tjentic/learning-standards/pull/5) ships. (owner: Tommy)
-- [ ] **Daily budget?** Recommended: start at 5 while the warm-up backlog exists, then the tool's 10. (owner: Tommy)
-- [ ] **With `second-use`, does code he writes himself count as evidence?** Recommended: no. Questions about it do. It matters only if he chooses `second-use`. (owner: Tommy)
-- [ ] **Where is the plugin selected?** Recommended: keep `learning@tjentic` in TJentic's shared settings now, and move it to his personal layer once TJ reads that layer. (owner: Tommy)
-- [ ] **Port the tool to Rust?** Recommended: later, written by an agent, once his record shows the errors, traits and modules areas as fluent, so he can read what it wrote. (owner: Tommy)
-- [ ] **Renovate and D7?** Recommended: approve both: Renovate on the record repository, so its verify pin moves without a hand edit, and TJentic's D7, so the marketplace's pins, which steps 5 and 6a wait on, move too. (owner: Tommy)
-- [ ] **Private repositories?** Recommended: record nothing from them, including ones he owns, until he has one he wants questions about. (owner: Tommy)
+- **Decided (Tommy, 30 November 2026):** Who writes the code? He writes none by default, and `writes-code` in `settings.toml` says otherwise ([7.4](#74-who-writes-the-code)). His words: "nah i never wanna write code, we should have a configuration option same as toml for this stuff, but i dont want to write code, there should be an option just for learning without me writing code i wanna write fast".
+- **Decided (Tommy, 30 November 2026):** Placement test? None: keep "no placement test" (29 Nov). The warm-up does the same job over the first days, driven by the code.
+- **Decided (Tommy, 30 November 2026):** How often may `tutor` interrupt? Once per piece, with Skip offered, as [#5](https://github.com/tjentic/learning-standards/pull/5) ships.
+- **Decided (Tommy, 30 November 2026):** Daily budget? Start at 5 while the warm-up backlog exists, then the tool's 10.
+- **Decided (Tommy, 30 November 2026):** With `second-use`, does code he writes himself count as evidence? No. Questions about it do. It matters only if he chooses `second-use`.
+- **Decided (Tommy, 30 November 2026):** Where is the plugin selected? Keep `learning@tjentic` in TJentic's shared settings now, and move it to his personal layer once TJ reads that layer.
+- **Decided (Tommy, 30 November 2026):** Port the tool to Rust? Later, written by an agent, once his record shows the errors, traits and modules areas as fluent, so he can read what it wrote.
+- **Decided (Tommy, 30 November 2026):** Renovate and D7? Approve both: Renovate on the record repository, so its verify pin moves without a hand edit, and TJentic's D7, so the marketplace's pins, which steps 5 and 6a wait on, move too.
+- **Decided (Tommy, 30 November 2026):** Private repositories? Record nothing from them, including ones he owns, until he has one he wants questions about.
 
 ---
 
@@ -818,6 +817,7 @@ Each question below carries the recommendation an independent review made, for T
 | 29 Nov 2026 | Agreed and built: `explain` and `quiz`, the TOML map and event log, FSRS through py-fsrs, the record found through `gh`, six decisions ([#1](https://github.com/tjentic/learning-standards/pull/1) to [#3](https://github.com/tjentic/learning-standards/pull/3)) |
 | 30 Nov 2026 | Proposed: the page moves to `docs/design/learning-system/`; `learn` and `tutor`; the `met` event and status; the new `next` order; `gaps` with its warm-up list, `met`, `map-moved`, `import` and `--version`; teaching only what a piece's code uses, shipped in the skills by #5; map versioning and a map `format`, with no record format; raw reads for records over 1 MB; answers on standard input; the tool beside the skills with constraints and pinned parameters; the work's repository read from its checkout, and nothing kept from one that isn't public; the record found under one other signed-in `gh` account; `LEARNING_READ_ONLY`; `verify.toml` for a reverted break; teaching during implementation; TJ's cases L1 to L6; the C++ import method; the library survey repeated with Rust candidates |
 | 30 Nov 2026, decided by Tommy | He writes no code. A `writes-code` setting in `settings.toml`, `never` by default, replaces the proposal that he write the second use of each new pattern; `second-use` keeps that proposal as an option. Changed: [3.6](#36-the-settings-file), [7.4](#74-who-writes-the-code), the Rust port and the evidence questions, the decisions, and build step 9d, which adds `learning settings`; L7 added |
+| 30 Nov 2026, decided by Tommy | He accepted every remaining recommendation in [15](#15-questions-decided) as recommended: no placement test, one debrief per piece, a daily budget of 5 then 10, no evidence from code he writes, the plugin selected in shared settings for now, the Rust port later and by an agent, Renovate and D7, and nothing recorded from private repositories |
 
 </details>
 
