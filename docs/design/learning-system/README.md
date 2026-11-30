@@ -14,7 +14,7 @@
 - The record gains a `met` event: an agent introduced a concept, usually where it first appeared in TJentic's code. It is never evidence. Only evidence moves a concept past `met`: his own answers, or legacy entries he reviews and imports.
 - The skills become `learn`, which introduces the concepts a piece of code uses and records that he met them, and `tutor`, which asks, judges each check and records the answer. The basics underneath are cleared by a short quiz warm-up, not by lessons, and after each piece `tutor` asks one question about what it introduced.
 - The tool stays Python on [py-fsrs](https://github.com/open-spaced-repetition/py-fsrs). It moves beside the skills so both ship at one pin, and its library and scheduler parameters are pinned so an upgrade can't move a due date unseen. The [fsrs crate](https://crates.io/crates/fsrs) is the choice if it is ever ported to Rust.
-- Tomorrow already works with today's `explain` and `quiz`. [Tomorrow morning](#8-tomorrow-morning) says what to type.
+- Tomorrow works with today's `explain` and `quiz`, which [#5](https://github.com/tjentic/learning-standards/pull/5) changed on 30 Nov to teach one piece of code at a time, so he pastes nothing. [Tomorrow morning](#8-tomorrow-morning) says what to expect.
 
 ```mermaid
 ---
@@ -74,9 +74,10 @@ The 29 Nov version teaches and quizzes from a map. It was not built for learning
 | Problem | Effect | Fixed by |
 | --- | --- | --- |
 | Nothing records that Tommy met a concept | An agent either re-teaches it each time or assumes he knows it because it is in the code | The `met` event ([3.3](#33-the-record)) |
-| `explain` teaches every unseen prerequisite first | On his empty record, a piece that uses newtypes starts with ten lessons, from `bindings` to `result` | Prerequisites are checked by a question in the warm-up, not taught in the piece ([7.1](#71-the-procedure)) |
+| `explain` taught every unseen prerequisite first | On his empty record, a piece that uses newtypes started with ten lessons, from `bindings` to `result` | Fixed in the skills by [#5](https://github.com/tjentic/learning-standards/pull/5) on 30 Nov; `gaps` makes it the tool's job ([7.1](#71-the-procedure)) |
 | `next` follows the map's order, not the code | `quiz` asks about `cargo-basics` while TJentic's code is full of newtypes | Met concepts are checked before new ones ([3.4](#34-status-is-derived)) |
 | The skills are pinned but the tool floats | Skills at the marketplace's pin run the tool from the publisher's `main` | The tool ships beside the skills ([4.3](#43-how-a-skill-runs-the-tool)) |
+| A record over 1 MB can't be read | The tool reads through GitHub's contents API, which returns no content above 1 MB: about 1,700 questions, half a year to a year at five to ten a day | Reading the raw media type ([3.3](#33-the-record)) |
 | The tool's libraries float | `uv tool` has no `--locked`, so each machine resolves `fsrs>=6.3.4` afresh. py-fsrs 6.3.2 changed a schedule ("Fix same-day Hard stability floor") | Constraints, pinned parameters and a golden replay ([3.5](#35-surviving-library-and-format-changes)) |
 | A concept can't be removed from a map | Its evidence silently drops out of `next` and `due` | `[[retired]]` ([3.2](#32-how-a-map-versions)) |
 | A map field the tool doesn't know breaks every learner | The tool reads maps with unknown fields forbidden, and learners read the publisher's `main` | Tolerant reading and a `format` number ([3.2](#32-how-a-map-versions)) |
@@ -97,7 +98,7 @@ Observed on 30 Nov 2026.
 | Part | State | How it was checked |
 | --- | --- | --- |
 | `learning` tool | Nine commands in `packages/learning/`: about 2,200 lines with 1,700 lines of tests | 130 tests pass at `f348edc`; CI is green on Linux and Windows |
-| Skills | `learning:explain` teaches and writes nothing. `learning:quiz` asks, judges and records | `plugins/learning/` at `f348edc`, which the marketplace pins |
+| Skills | `learning:explain` teaches and writes nothing; since [#5](https://github.com/tjentic/learning-standards/pull/5) it teaches one piece of code at a time, at most three concepts, with no prerequisite lessons. `learning:quiz` asks, judges and records, and offers one debrief after each piece | `plugins/learning/` at `f348edc`, which the marketplace pins, and #5 |
 | Rust map | 24 concepts, 55 checks, seven areas, and a teaching guide that bridges from C++ and C# | rust-standards at `263f041` |
 | Tommy's record | His private `learning` repository holds `rust.toml` with its header and no events, and a verify workflow pinned to `ef83cf5` | Read through `gh` |
 | A dry run | `learning next rust` printed `cargo-basics`, its two checks and the teaching guide | Run through `uvx` |
@@ -145,12 +146,13 @@ reason = "Split into move and drop"
 | Evidence on a retired concept stays in `learning show` under "retired" and drives nothing. It does not pass to the concepts that replaced it | An answer about one concept is not evidence about another |
 | `learning check`, which runs in the publisher's CI, refuses unknown fields. The learner's commands ignore unknown fields | A publisher can't merge a typo, and a learner's pinned tool keeps working when a map gains an optional field first |
 | A map's `format` goes up only for a change an older tool would misread. A tool refuses a map whose format is newer than it knows, and says to update the plugin | An old tool fails loudly instead of teaching from a misread map |
+| When a map moves, such as when an organisation is renamed, `learning map-moved` appends a `map-moved` event naming the new location. Later events use it; earlier ones keep the location they cite | A record's header can't change, and GitHub's redirect for a renamed repository is not a promise |
 
 Tolerant reading only helps a tool that has it, and today's tool rejects unknown fields. So a publisher adopts a new field, `format` and `[[retired]]` included, only once the marketplace pins a learning commit that reads it, which is [build step 5](#11-build-steps) or later, and its own CI's pinned commit checks it. Renaming an id was considered and rejected: it would need an alias table in every record, and a stable slug never needs one.
 
 ### 3.3 The record
 
-The record stays one append-only TOML event log per subject in Tommy's private repository (agreed 29 Nov). It gains the `met` event.
+The record stays one append-only TOML event log per subject in Tommy's private repository (agreed 29 Nov). It gains the `met` and `map-moved` events.
 
 A record has no format number. A header added later would change earlier text, which `learning verify` forbids, and a format marker in the log would be skipped by the very tools it should stop. It doesn't need one: a record holds only facts, so it changes only by adding event kinds and fields. A change in what an existing kind means is made as a new kind, never by changing the old one, and a change in how facts are interpreted goes into the tool, which re-derives everything.
 
@@ -163,7 +165,7 @@ kind = "met"
 concept = "newtypes"
 at = 2026-12-01T10:42:00Z
 map_commit = "263f0415132214dea3b9444e835e6e10d102e045"
-where = "tjentic/tjentic@feature/lanes:tj/src/domain/client.rs"
+where = "tjentic/tjentic@0123456789abcdef0123456789abcdef01234567:tj/src/domain/lane.rs"   # an illustrative commit
 
 [[event]]
 kind = "asked"
@@ -189,14 +191,17 @@ judged_by = "claude-opus-5-5"
 
 | Event kind | Means | Evidence | Written by |
 | --- | --- | --- | --- |
-| `met` | An agent introduced the concept, in a lesson or where it first appeared in code. `where` names the repository, ref and path, and is kept only for a public repository ([4.2](#42-finding-the-record-on-any-machine)) | No | `learning met`, from `learn`. New |
-| `asked` | A question opened, from the bank or from real work. A contextual one now names the public repository it came `from` | No | `learning ask`, from `tutor` |
+| `met` | An agent introduced the concept, in a lesson or where it first appeared in code. `where` names the repository, commit and path, which the tool reads from the file's Git checkout, and is kept only for a public repository ([4.2](#42-finding-the-record-on-any-machine)) | No | `learning met`, from `learn`. New |
+| `asked` | A question opened, from the bank or from real work. A contextual one now names the public repository it came `from`, which the tool reads from the work's checkout | No | `learning ask`, from `tutor` |
 | `answered` | His answer, the judged checks and the verdict the tool computed | Yes | `learning record`, from `tutor` |
 | `skipped` | A question declined | No | `learning record --skipped` |
 | `self-report` | He says he is struggling. Its verdict is always `again`. It now records `map_commit` | Yes | `learning struggling` |
 | `imported` | Evidence carried over from an earlier record, with its source and the stability the import rule gave it | Yes | `learning import`. New command |
+| `map-moved` | The subject's map is now at a new location | No | `learning map-moved`. New |
 
 A concept is met once. A second `learning met` for it prints when it was met and writes nothing, because exposure is a fact, not a count, and a log of repeats would bury the answers.
+
+A record grows by about 600 bytes a question, and GitHub's contents API returns no content for a file over 1 MB. The tool therefore reads the record with the raw media type, which serves files up to 100 MB, and takes the blob SHA for its conflict-safe write from the object media type, which still returns it. Writes keep the contents API, whose reference states no size limit; [build step 9a](#11-build-steps) proves both on a 2 MB record.
 
 ### 3.4 Status is derived
 
@@ -228,7 +233,7 @@ A concept unlocks when each prerequisite's latest verdict is `good` (agreed 29 N
 4. The first unlocked `unseen` concept in map order that a `met` concept needs, directly or through others. New: it clears the way to what he met.
 5. The first unlocked `unseen` concept in map order.
 
-Steps 3 and 4 make the warm-up about TJentic's code: on his empty record, once a piece has introduced `newtypes`, the warm-up works through `bindings`, `move` and the rest of what `newtypes` needs, in order, before anything the code hasn't touched.
+Items 3 and 4 make the warm-up about TJentic's code: on his empty record, once a piece has introduced `newtypes`, the warm-up works through `bindings`, `move` and the rest of what `newtypes` needs, in order, before anything the code hasn't touched.
 
 ### 3.5 Surviving library and format changes
 
@@ -258,23 +263,35 @@ Steps 3 and 4 make the warm-up about TJentic's code: on his empty record, once a
 ### 4.2 Finding the record on any machine
 
 - The tool asks `gh api user` for the login and uses `<login>/learning`. Each subject file names its map, so nothing on the machine names either (agreed 29 Nov). `--record OWNER/REPO` overrides it.
-- New: when the active account has no `learning` repository, the tool tries each other github.com account `gh` is signed in to (`gh auth status --json hosts`, then `gh auth token --user`), and says which one it used. An employer account left active doesn't hide his record, and no per-machine setting is needed. It never creates a record: `learning start` is his to run, and the skills say so.
 - A new machine needs `gh auth login` and uv, the same two that TJentic's sessions and every publisher's tools already need. The first `learn` or `tutor` in any session, in either client, then reads the same record. Nothing else is set up by hand.
 - Two sessions can't overwrite each other: each write carries the file's blob SHA, and on a conflict the tool rebuilds the event from the newer record (agreed 29 Nov).
 - New: the tool refuses to write to a record repository that isn't private, naming it. His answers record what he doesn't know yet.
-- New: nothing from a private work repository reaches the record. `met --where` and a contextual question's `--from` name the work's repository, and the tool asks GitHub whether it is public. For a private one, such as an employer's, `met` drops `where` and `ask` refuses a contextual question, so `tutor` asks the map's own question instead. His answer is his own text, and `tutor` reminds him that it is saved to his record.
 - Tommy's repository is named `learning`, exists, and needs no other setup. Its verify workflow pins a learning-standards commit, which must move before the first `met` event is written ([running it](#12-running-it)).
+
+**When the active account isn't his.** New. If the active `gh` account has no record for the subject, the tool looks under each other github.com account `gh` is signed in to (`gh auth status --json hosts`). `learning` is a common repository name, so an employer account could own one:
+
+- A match is a **private** repository named `learning` that holds the subject's file, such as `rust.toml`. Anything else is skipped.
+- Exactly one match is used, and the tool says which account it used. Two matches are refused, naming both, until `--record` picks one.
+- `learning start` never searches. It writes only to the repository it is given.
+- A token goes from `gh auth token --user` straight into the `GH_TOKEN` environment variable of the `gh` calls for that account. It never appears in an argument, a file, the output or the record. Today's tool "never handles a token"; with this, it still stores and shows none, and only moves one between two `gh` processes.
+
+**Keeping private work out of the record.** New. Nothing from a private work repository, such as an employer's, should reach the record. The tool decides this itself, not from what the agent tells it:
+
+- `met --where PATH` and a contextual question's `--from PATH` name a file or folder in the work. The tool reads that checkout's remote (the branch's upstream, else `origin`) and its commit, then asks GitHub for the repository. It records the `full_name` GitHub returns, so a renamed repository is recorded by its current name.
+- It keeps `where` and accepts a contextual question only when GitHub says the repository is public. It fails closed: a 404, any error, `internal` visibility, no remote or no Git checkout all count as private. A private repository's `met` drops `where`, and `ask` refuses the contextual question, so `tutor` asks the map's own question instead.
+- `ask` refuses a contextual question that has no `--from`.
+- What this can't guard: the text of a question and of his answer. A bank question can still draw an answer that describes employer code, and a contextual question's wording is the agent's. `tutor` reminds him that his answer is saved to his record, and nothing checks it.
 
 ### 4.3 How a skill runs the tool
 
 Recommended: the tool ships beside the skills, and a skill runs it by its path with exported constraints: `uvx --constraints <tool>/constraints.txt --from <tool> learning`, where `<tool>` is `../../../tool` from the skill.
 
 - The tool is then at the same commit as the skills, and py-fsrs at exactly `uv.lock`'s version on every machine.
-- The dev plugin already ships `plugins/dev/scripts/conventions.py` and runs it from the installed plugin in both clients, so a plugin's own files are there to run. That precedent is one file with no dependencies; this tool is a package with three, so step 3 starts with a spike (below).
+- The dev plugin already ships `plugins/dev/scripts/conventions.py` and runs it from the installed plugin in both clients, so a plugin's own files are there to run. That precedent is one file with no dependencies; this tool is a package with three, so build step 3a is a spike (below).
 - `uv export` writes `constraints.txt`, and CI fails when it differs from the lock, as the guidance convention asks of a generated copy.
 - Publisher and record CI keep `uv tool run --from "git+…@COMMIT#subdirectory=plugins/learning/tool"`. From a terminal, Tommy runs the same with `@main`, which is never older than a session's pin. It resolves py-fsrs afresh, which can change only what it displays: no schedule is stored ([3.5](#35-surviving-library-and-format-changes)).
 
-The spike, before step 3 moves any code, checks the commands on a scratch branch with `CLAUDE_CONFIG_DIR` and `CODEX_HOME` pointed at empty folders:
+The spike, build step 3a, checks the commands on a scratch branch with `CLAUDE_CONFIG_DIR` and `CODEX_HOME` pointed at empty folders:
 
 ```sh
 uv export --frozen --package learning --no-dev --no-hashes --no-emit-workspace \
@@ -366,23 +383,24 @@ Surveyed on 30 Nov 2026 with the PyPI JSON API, pypistats, the crates.io API (ve
 
 ### 5.3 Commands
 
-Every command is deterministic. The agent supplies only judgement: concept ids, a contextual question's text, Tommy's answer, which checks it met, whether a hint was given, the judge's model id and where a concept was met. The tool decides everything else. All output is JSON with `--json`, which now carries `"format": 1`, because TJ will read it.
+Every command is deterministic. The agent supplies only judgement: concept ids, a contextual question's text, which checks his answer met, whether a hint was given, the judge's model id, and the file where a concept was met. It passes his answer on standard input, so shell quoting can't change his text. The tool decides everything else, including which repository and commit a file belongs to. All output is JSON with `--json`, which now carries `"format": 1`, because TJ will read it.
 
 | Command | Reads | Writes | State |
 | --- | --- | --- | --- |
-| `learning start SUBJECT OWNER/REPO[:PATH]` | The map | `<subject>.toml` with its header. Refuses a public record repository | Kept; the refusal is new |
+| `learning start SUBJECT OWNER/REPO[:PATH]` | The map | `<subject>.toml` with its header, in the repository given. Never searches. Refuses a public record repository | Kept; the refusal is new |
 | `learning next SUBJECT` | Map and record | Nothing | Kept; met concepts and what they need come before new ones ([3.4](#34-status-is-derived)) |
 | `learning gaps SUBJECT CONCEPT...` | Map and record | Nothing. One action for each concept a piece of work uses, and the warm-up list (below) | New |
-| `learning met SUBJECT CONCEPT [--where OWNER/REPO@REF:PATH]` | Map, record and the work repository's visibility | One `met` event, or nothing when already met. Refuses an unknown id, naming it | New |
-| `learning ask SUBJECT [--concept ID --question TEXT --from OWNER/REPO]` | Map, record and the work repository's visibility | An `asked` event. Refuses while a question is open, and refuses a contextual question from a private work repository | Kept; `--from` is new |
-| `learning record SUBJECT ASK-ID --answer TEXT --met IDS --missed IDS [--hinted] --judge MODEL` | The map at the question's commit, and the record | An `answered` event with the computed verdict | Kept |
+| `learning met SUBJECT CONCEPT [--where PATH]` | Map, record, and the checkout and visibility of the work at `PATH` | One `met` event, or nothing when already met. Refuses an unknown id, naming it | New |
+| `learning ask SUBJECT [--concept ID --question TEXT --from PATH]` | Map, record, and the checkout and visibility of the work at `PATH` | An `asked` event. Refuses while a question is open, and refuses a contextual question without `--from` or from a repository that isn't public | Kept; `--from` is new |
+| `learning record SUBJECT ASK-ID --met IDS --missed IDS [--hinted] --judge MODEL < ANSWER` | The map at the question's commit, the record, and his answer on standard input | An `answered` event with the computed verdict | Kept; the answer moves from `--answer` to standard input |
 | `learning record SUBJECT ASK-ID --skipped` | The record | A `skipped` event | Kept |
 | `learning struggling SUBJECT CONCEPT` | Map and record | A `self-report` event, now with `map_commit` | Kept |
 | `learning due [SUBJECT] [--limit N]` | Maps, records and the record's latest verify run | Nothing. Open questions, then due reviews within the daily budget (10). Now also says when the record's latest verify run failed, so a failure shows in his next session, not only in a GitHub email | Kept |
 | `learning show SUBJECT [CONCEPT] [--areas]` | Map and record | Nothing. Now shows `met` and retired concepts | Kept |
+| `learning map-moved SUBJECT OWNER/REPO:PATH` | The record and the map at the new location | A `map-moved` event. Refuses a map that lacks an id the record cites | New |
 | `learning import SUBJECT FILE` | Map, record and a reviewed import file | One `imported` event per mapped concept, all in one write, so an import lands whole or not at all. Refuses a source already imported and a concept that has evidence, before writing anything | New |
 | `learning check MAP.toml [--root DIR] [--previous OLD.toml]` | A local map | Nothing | Kept; `--previous` is new |
-| `learning verify [--directory DIR]` | The record and each cited map | Nothing. Now also checks `met`, `self-report` and `imported` ids | Kept |
+| `learning verify [--directory DIR]` | The record, each cited map and the record repository's `verify.toml` | Nothing. Now also checks `met`, `self-report` and `imported` ids, follows `map-moved`, and accepts a reverted break that `verify.toml` names ([12](#12-running-it)) | Kept |
 | `learning --version` | Nothing | Nothing. Prints the tool's version and the py-fsrs version it runs | New |
 
 With `LEARNING_READ_ONLY=1` in its environment, every command that writes refuses and says why, and the reading commands work. TJ sets it for agents' shells ([7.6](#76-what-tjentic-adds)).
@@ -394,7 +412,7 @@ With `LEARNING_READ_ONLY=1` in its environment, every command that writes refuse
 3. `remind` when met or shaky.
 4. `none` when fluent.
 
-Their prerequisites are not taught in the piece. Those without a `good` answer are listed once, in map order, as the warm-up, which `tutor` works through by `next` ([7.1](#71-the-procedure)). When more than three concepts say `introduce`, `gaps` adds a note to split the piece. An id the map lacks is reported, and the rest are still listed. With `--json`, each line is an object.
+Only `introduce` concepts are taught in the piece; the others only appear in it. Their prerequisites are not taught in the piece either. Those without a `good` answer are listed once, in map order, as the warm-up, which `tutor` works through by `next` ([7.1](#71-the-procedure)). When more than three concepts say `introduce`, `gaps` adds a note to split the piece. An id the map lacks is reported, and the rest are still listed. With `--json`, each line is an object.
 
 ```text
 $ learning gaps rust enums result unit-tests     # on his empty record
@@ -411,7 +429,7 @@ warm-up    cargo-basics bindings move drop borrowing structs modules match optio
 | | `learn` | `tutor` |
 | --- | --- | --- |
 | Replaces | `explain` | `quiz` |
-| Use when | Tommy asks to learn something; code the agent is about to write, or has just written, uses a concept; before handing him a piece to write | He asks to be quizzed; a build step finished; a review is due; he says he is struggling |
+| Use when | Tommy asks to learn something; code the agent is about to write, or has just written, uses a concept; before handing him a piece to write | He asks to be quizzed; a piece finished; a review is due; he says he is struggling |
 | The agent judges | Which map concepts the code uses; how to bridge from C++ and C#, as the teaching guide directs; whether a concept the code uses is missing from the map | The wording and concept of a contextual question; whether each check is met in his words; whether a hint was given |
 | It hands the tool | `gaps` and `show` to read; `met` after introducing a concept | `next`, `ask`, `record`, `struggling` and `due` |
 | It never | Records evidence, says a concept is learned, puts teaching into code comments, or stops a piece to teach a prerequisite he didn't ask about | Records an answer he didn't give, passes a verdict, or treats code as an answer |
@@ -456,9 +474,9 @@ sequenceDiagram
 ```
 
 - **Before code.** The agent names the concepts the piece uses, by map id, and runs `learning gaps`. A concept that isn't in the map is explained anyway and named as missing from the map. It isn't recorded: `met` refuses an id the map lacks.
-- **Only what the code uses.** Each `introduce` concept is taught where it first appears, with the code being written as the example, before that code is shown as done, bridging from C++ and C# as the teaching guide directs. Each `remind` concept gets one sentence. After teaching, `learn` runs `learning met` with where the concept appeared.
-- **Prerequisites wait for the warm-up.** The piece doesn't stop to teach `structs` or `option`. On his empty record, `next` then puts what the met concepts need first, so the next warm-up asks about `cargo-basics`, `bindings` and onwards. A `good` answer clears one in a minute; an `again` answer makes `learn` teach it there. This replaces the old `explain` rule of teaching every unseen prerequisite before the concept, which on his empty record would mean ten lessons before the first line of `Lane`.
-- **Pace.** At most three concepts say `introduce` in one piece; `gaps` notes a fourth, and the agent splits the piece. The teaching guide's rule holds: an explanation short enough that he can answer a question about it straight away.
+- **Taught, or only appearing.** At most three concepts are *taught* in a piece: the `introduce` ones, each where it first appears, with the code being written as the example, before that code is shown as done, bridging from C++ and C# as the teaching guide directs. After teaching, `learn` runs `learning met` with the file. Every other concept in the code only *appears*: a `remind` concept, a fluent one or a prerequisite gets one sentence where it shows up. A piece that would teach a fourth is split; `gaps` says so. The teaching guide's rule holds: an explanation short enough that he can answer a question about it straight away.
+- **From the compiler.** The teaching guide starts from the compiler: read a real error with him, then state the rule. When an agent writes the code, it fixes its own errors before he sees any, so two rules keep the guide's method. When `cargo check` rejects the agent's code with an error about a concept taught in this piece, the agent shows him the error's code, span and `help` lines before fixing it. And a taught concept whose `approach` names a characteristic error, such as `E0382` for a move, gets the smallest program that triggers it, which he runs with `cargo check` in a scratch package.
+- **Prerequisites wait for the warm-up.** The piece doesn't stop to teach `structs` or `option`. On his empty record, `next` then puts what the met concepts need first, so the warm-up asks about `cargo-basics`, `bindings` and onwards. The warm-up runs within the daily budget, so the nine prerequisites under the first piece take two or three days beside the build, not ten minutes. For an `unseen` concept, `tutor` offers him a choice: answer now, or a lesson first. A question on something never taught is a lesson with a question in front of it: he can probably answer `structs` from C++, and will want the lesson for `borrowing`. An `again` answer is followed by the lesson.
 - **At the end of the piece.** The agent walks through the diff concept by concept, quoting the code as the language's code-excerpts convention says, then hands over to `tutor`.
 - **Subagents don't teach.** Only the conversation Tommy talks to teaches and records. A subagent that writes code lists the concepts its change used in its result, and the parent introduces them. It never runs `met`, `ask` or `record`.
 
@@ -487,7 +505,9 @@ Code Tommy writes himself is not evidence either in this version: a question abo
 
 ### 7.4 Who writes the code
 
-Tommy's plan for TJentic is that an agent writes the core and he learns from it: TJ Agents called this delivery mode. Study mode, where he writes a piece himself, stays available whenever he says so, and `learn` offers it with the specification when a piece is small and its concepts are met. The default split is his to set.
+Tommy's plan for TJentic is that an agent writes the core and he learns from it: TJ Agents called this delivery mode. Study mode, where he writes a piece himself, stays available whenever he says so.
+
+Recommended: the agent writes by default, and Tommy writes the second use of each newly taught pattern, kept small, such as the second error enum after the agent wrote the first. `learn` offers it with the specification and asks "you write it, or me?". The second use is where a pattern he has just seen becomes one he can produce, and keeping it small keeps the build moving. The split is his to set ([open questions](#15-open-questions)).
 
 ### 7.5 In each client, with and without TJ
 
@@ -521,9 +541,9 @@ With TJ, writes move out of the agent's shell. TJ launches each agent shell with
 
 ## 8. Tomorrow morning
 
-Nothing in this design needs to be built first. Checked on 30 Nov:
+Nothing in this design needs to be built first. [#5](https://github.com/tjentic/learning-standards/pull/5), shipped on 30 Nov, changed today's skills so he pastes nothing: `explain` loads whenever an agent is about to write code in a project that selects learning, teaches one piece at a time, at most three concepts, in chat and with no prerequisite lessons, and `quiz` offers one debrief question after each piece. The marketplace pin moves to #5 when it merges. Checked on 30 Nov:
 
-- TJentic selects `learning@tjentic` ([tjentic#36](https://github.com/tjentic/tjentic/pull/36)), and the marketplace pins it at `f348edc`, which has `explain` and `quiz`.
+- TJentic selects `learning@tjentic` ([tjentic#36](https://github.com/tjentic/tjentic/pull/36)), and the marketplace pins it at `f348edc`, which has `explain` and `quiz`, until #5's pin.
 - His record repository exists with `rust.toml` started from rust-standards and no events.
 - `learning next rust` runs through uvx and prints `cargo-basics`.
 - uv and a signed-in gh are on his Linux machine.
@@ -531,17 +551,15 @@ Nothing in this design needs to be built first. Checked on 30 Nov:
 In the first session:
 
 1. Start the session in the TJentic worktree as usual, with `tj claude` or `tj codex`. In Claude, typing `/learning:` lists `learning:explain` and `learning:quiz`; in Codex they are in the skill picker.
-2. **Warm up, about ten minutes.** Type: *Quiz me on Rust with learning:quiz.* Answer in your own words. A `good` answer unlocks the next concept, so what you already know passes quickly (agreed 29 Nov: no placement test). `cargo-basics`, `bindings` and `diagnostics` come first, which is close to what core step 2a needs underneath.
-3. **Before the agent writes each piece**, type: *Write this step in small pieces. Before each piece, use learning:explain to teach me only the Rust concepts that piece's code uses and my record shows as unseen or shaky, at most three, with the code you're about to write as the example and bridging from C++ and C#. Don't teach their prerequisites; the quiz warm-up covers those. Teach in chat, not in code comments. List any concept the map doesn't have.*
-4. **When the compiler rejects something,** ask the agent to read the error with you before fixing it. The teaching guide starts from the compiler.
-5. **After each piece,** type: *Debrief me with learning:quiz: one question about a concept this piece used.*
-6. **At the end of the day,** ask for `learning show rust --areas`, and `learning due` to see what comes back tomorrow.
+2. **Warm up.** Ask to be quizzed on Rust, and answer in your own words. A `good` answer unlocks the next concept, so what you already know passes quickly (agreed 29 Nov: no placement test). `cargo-basics`, `bindings` and `diagnostics` come first, which is close to what core step 2a needs underneath. Stop when you want to start building; the rest comes back tomorrow.
+3. **Ask the agent to build the step.** It teaches each piece before writing it and offers one question after it. Say "skip" whenever you'd rather keep going.
+4. **When the compiler rejects something,** ask the agent to read the error with you before fixing it. The teaching guide starts from the compiler, and #5 doesn't change that yet ([7.1](#71-the-procedure)).
+5. **At the end of the day,** ask for `learning show rust --areas`, and `learning due` to see what comes back tomorrow.
 
 What doesn't work yet:
 
-- `explain` says to teach every unseen prerequisite first. The prompt in step 3 overrides that; without it, the first piece starts with about ten lessons.
-- Nothing records that he met a concept, so an agent may explain it again. Say so and move on; only answers count.
-- `quiz` follows the map's order, not TJentic's code. Ask for a debrief on a named concept instead.
+- Nothing records that he met a concept. Within a session the agent doesn't teach a concept twice; a new session may teach it again. Say so and move on; only answers count.
+- `quiz` follows the map's order, not TJentic's code, until `next` changes in [build step 6b](#11-build-steps).
 - Concepts core step 2a uses but the map lacks, such as `TryFrom` and serde wire types, can be explained but not quizzed until [build step 1](#11-build-steps).
 
 ---
@@ -606,17 +624,21 @@ reason = "C# testing, not C++"
 
 | Risk | Effect | What is done about it |
 | --- | --- | --- |
-| Without TJ, the agent forgets to introduce a concept | He meets unexplained code | `learn`'s description names writing code in a learning project; tomorrow's prompts ask for it; L1 and L2 make it TJ's job |
+| Without TJ, the agent forgets to introduce a concept | He meets unexplained code | `explain`'s description names writing code in a learning project ([#5](https://github.com/tjentic/learning-standards/pull/5)); L1 and L2 make it TJ's job |
 | An agent records progress Tommy didn't make | False statuses | `met` is not evidence; `record` needs his answer and computes the verdict; L4; every event is a commit he can read |
-| Teaching slows the build until he turns it off | No learning | One question per step, a budget of 10 reviews a day, Skip always offered, and at most about three new concepts per step |
+| Teaching slows the build until he turns it off | No learning | One question per piece, a daily review budget, Skip always offered, and at most three taught concepts per piece |
 | The map lacks concepts TJentic uses | Nothing to record | Build step 1 adds those of core step 2a before it starts; later steps add theirs first; `gaps` names unknown ids |
 | Due dates differ between machines | Two sessions disagree | Constraints, pinned parameters and the golden replay |
 | The skills and the tool drift apart | A skill calls a command the tool lacks | The tool ships beside the skills; `--version` says what runs |
 | A publisher adds a map field before learners' tools know it | Every learner's tool fails | Learner commands ignore unknown fields from build step 5, and a publisher adopts a field only once the marketplace pins a tool that reads it; `format` for real breaks |
-| A session on the previous pin reads a newer record | It fails on an event kind it doesn't know | From build step 5, learner commands skip an unknown kind with a warning; step 6 merges only once the marketplace pins step 5 |
+| A session on the previous pin reads a newer record | It fails on an event kind it doesn't know | From build step 5, learner commands skip an unknown kind with a warning; step 6a merges only once the marketplace pins step 5 |
 | A concept is removed from a map | Evidence orphaned | `[[retired]]` and `check --previous` |
-| The record's verify pin is behind the tool | His record's CI fails after the first `met` | Build step 6 moves the pin before `met` is released; `due` and `tj status` say when the latest verify run failed |
-| Work in a private repository, such as an employer's | Its code or paths reach his record | `where` and contextual questions are kept only for public repositories ([4.2](#42-finding-the-record-on-any-machine)) |
+| The record's verify pin is behind the tool | His record's CI fails after the first `met` | Build step 6a moves the pin before `met` is released; `due` and `tj status` say when the latest verify run failed |
+| A commit breaks the record's history | Verify fails on every later run | A revert, and the pair named in `verify.toml` ([12](#12-running-it)) |
+| The record outgrows 1 MB | The contents API returns no content | Reads use the raw media type, up to 100 MB ([3.3](#33-the-record)) |
+| Work in a private repository, such as an employer's | Its code or paths reach his record | The tool reads the repository from the checkout and keeps `where` and contextual questions only when GitHub says it is public, failing closed ([4.2](#42-finding-the-record-on-any-machine)). Question and answer text stay unguarded |
+| An employer account owns a repository named `learning` | The tool writes to the wrong record | Only a private `learning` holding the subject's file matches; two matches are refused |
+| Shell quoting changes his answer | The record holds words he didn't write | The answer arrives on standard input |
 | An import fails partway | Half an import, and a re-run refused | One write for the whole import |
 | GitHub or `gh` is unavailable | Nothing can be recorded | The tool fails loudly and writes nothing; the open question resurfaces later (agreed 29 Nov). No offline mode |
 | The record repository is made public | His answers are exposed | The tool refuses to write to it |
@@ -627,23 +649,30 @@ reason = "C# testing, not C++"
 
 ## 11. Build steps
 
-Each step is one pull request that leaves the tests passing, and each reaches learners when the marketplace pin moves. Each step names the cases it must pass.
+Each step is one pull request that leaves the tests passing, and each reaches learners when the marketplace pin moves. A step that adds a command changes the skills that call it in the same pull request, so no skill calls a command the tool at its pin lacks. Each step names the cases it must pass.
 
 | # | Repository | Builds | Passes when |
 | --- | --- | --- | --- |
+| 0 | learning-standards | Shipped in [#5](https://github.com/tjentic/learning-standards/pull/5) on 30 Nov: `explain` teaches one piece at a time, at most three concepts, with no prerequisite lessons; `quiz` offers one debrief per piece | Its CI. The teaching itself is observed |
 | 1 | rust-standards | The concepts core step 2a uses that the map lacks (below) | `learning check` passes in its CI; each new concept has two to four checks and a question; `learning show rust conversions` prints its checks against a scratch record |
-| 2 | learning-standards | `explain` and `quiz` renamed to `learn` and `tutor`, with [the procedure](#71-the-procedure) and the end-of-piece debrief | The plugin check passes; fresh Claude and Codex sessions in a scratch repository that selects learning list `learning:learn` and `learning:tutor` and neither old name; `git grep -E 'learning:(explain\|quiz)'` finds nothing; asked "teach me borrowing", Claude loads `learn`; asked to write `Lane` against an empty scratch record, the agent introduces at most three concepts and teaches no prerequisite |
-| 3 | learning-standards | The [spike](#43-how-a-skill-runs-the-tool), then the tool moved to `plugins/learning/tool/` with `constraints.txt` and `--version`; the skills run it from beside them | The spike passes in both clients on Linux and Windows; the skill runs the installed plugin's tool, and `learning --version` prints the py-fsrs version in `constraints.txt`; after `uv lock --upgrade-package fsrs`, CI fails until `constraints.txt` is regenerated; no skill contains `git+https` |
+| 2 | learning-standards | `explain` and `quiz` renamed to `learn` and `tutor`. Nothing else: they keep #5's rules and call only commands that exist | The plugin check passes; `git grep -E 'learning:(explain\|quiz)'` finds nothing; fresh Claude and Codex sessions in a scratch repository that selects learning list `learning:learn` and `learning:tutor` and neither old name. Observed: asked "teach me borrowing", Claude loads `learn` |
+| 3a | learning-standards | The [spike](#43-how-a-skill-runs-the-tool). No code moves | The tool runs from an installed plugin's folder in both clients on Linux and Windows, recorded in the pull request |
+| 3b | learning-standards | The tool moved to `plugins/learning/tool/` with `constraints.txt` and `--version`; the skills run it from beside them | The skill runs the installed plugin's tool, and `learning --version` prints the py-fsrs version in `constraints.txt`; after `uv lock --upgrade-package fsrs`, CI fails until `constraints.txt` is regenerated; no skill contains `git+https` |
 | 4 | learning-standards | FSRS-6's parameters passed explicitly, and a golden replay | A checked-in record of 12 answers replays to checked-in stabilities and due dates; changing one parameter fails the test; upgrading py-fsrs in the lock with identical output passes |
 | 5 | learning-standards | Tolerant reading, and a map's `format` | `next` and `show` work on a record with an unknown event kind or field and warn naming it, and `verify` fails it; `next` works on a map with an unknown field and `check` fails it; a map with `format = 2` is refused with the plugin update named; a map without `format` reads as 1 |
-| 6 | learning-standards and the record repository | The `met` event and status, the new `next` order and `learning met`; the record's verify pin moved. Merged only once the marketplace pins step 5 | `learning met rust newtypes --where tjentic/tjentic@main:src/lib.rs` appends one event; a second call writes nothing and prints the first date; with a private repository in `--where`, the event has no `where`; `show` says `met`; a met concept has no due date; with only `newtypes` met, `next` offers `bindings`, not `cargo-basics`, and offers `newtypes` once its prerequisites are `good`; an unknown id is refused, naming it; `verify` passes at the record's new pin; step 5's tool, as a session on the previous pin runs it, reads a record containing `met`, warns and still answers `next` |
-| 7 | learning-standards | `learning gaps` | On an empty record, `gaps rust enums result unit-tests` gives those three `introduce` and lists the nine prerequisites from `cargo-basics` to `option` as the warm-up in map order, with no other `introduce`; a `good` answer on a prerequisite drops it from the warm-up; a fourth unseen concept adds the note to split; a due concept says `review` whether shaky or fluent; an unknown id is reported and the others are still listed |
-| 8 | learning-standards | `[[retired]]` and `check --previous` | Removing a concept fails `check --previous`; listing it as retired passes; a record citing it still verifies and `show` lists it as retired; a retired id can't be used again |
-| 9 | learning-standards | Record repository checks | `start` and every write refuse a public record repository, naming it, and a private one works; with an active `gh` account that has no record, the tool finds it under another signed-in account and names that account; `ask --from` a private repository refuses a contextual question and a bank question works; with `LEARNING_READ_ONLY=1` every write refuses and every read works; `due` reports a failed latest verify run |
+| 6a | learning-standards and the record repository | The `met` event and status, and `learning met` without `--where`, which 9c adds; `learn` runs it after teaching. The record's verify pin moves first, and this merges only once the marketplace pins step 5 | `learning met rust newtypes` appends one event; a second call writes nothing and prints the first date; `show` says `met`; a met concept has no due date; an unknown id is refused, naming it; `verify` passes at the record's new pin; step 5's tool, as a session on the previous pin runs it, reads a record containing `met`, warns and still answers `next` |
+| 6b | learning-standards | The new `next` order ([3.4](#34-status-is-derived)); `tutor` offers "answer now, or a lesson first" for an `unseen` concept | With only `newtypes` met, `next` offers `bindings`, not `cargo-basics`, and offers `newtypes` once its prerequisites are `good`; a due review still comes first; with nothing met, the order is today's |
+| 7 | learning-standards | `learning gaps`, and `learn` calling it before each piece | On an empty record, `gaps rust enums result unit-tests` gives those three `introduce` and lists the nine prerequisites from `cargo-basics` to `option` as the warm-up in map order, with no other `introduce`; a `good` answer on a prerequisite drops it from the warm-up; a fourth unseen concept adds the note to split; a due concept says `review` whether shaky or fluent; an unknown id is reported and the others are still listed |
+| 8 | learning-standards | `[[retired]]`, `check --previous` and `map-moved` | Removing a concept fails `check --previous`; listing it as retired passes; a record citing it still verifies and `show` lists it as retired; a retired id can't be used again; `map-moved` to a copy of the map appends one event, later events use the new location and `verify` passes; a new location that lacks a cited id is refused |
+| 9a | learning-standards and the record repository | Record safety: refusing a public record, `LEARNING_READ_ONLY`, the answer on standard input, records over 1 MB, reporting a failed verify run, and `verify.toml` | `start` and every write refuse a public record repository, naming it, and a private one works; with `LEARNING_READ_ONLY=1` every write refuses and every read works; an answer holding quotes, `$`, backticks and a newline is recorded byte for byte; a 2 MB record is read and takes a write; `due` reports a failed latest verify run; a reverted break named in `verify.toml` passes `verify` only when the restored version starts with the version before the break |
+| 9b | learning-standards | The account search ([4.2](#42-finding-the-record-on-any-machine)) | With an active account that has no record, the tool finds it under another signed-in account and names that account; a public `learning`, or a private one without the subject's file, is skipped; two matches are refused, naming both; `start` never searches; the fake `gh` runner sees no token in any argument, and none reaches the output or a file |
+| 9c | learning-standards | Private work repositories: `met --where PATH` and `ask --from PATH` | In a public repository's checkout, `where` holds GitHub's `full_name`, the 40-character commit and the path; for a private repository, a 404, a GitHub error, `internal` visibility, no remote or a folder outside Git, `met` writes no `where` and `ask` refuses the contextual question; `ask --question` without `--from` is refused; a bank question works everywhere |
 | 10 | learning-standards, cpp-standards and the record repository | `learning import`, once cpp-standards has a map | The reviewed file appends one `imported` event per mapped concept, citing its source, in one commit; a second run writes nothing; a concept with evidence is refused before anything is written; a write that fails on a conflict leaves no `imported` event, and running it again imports everything; `verify` passes |
 | 11 | tjentic | L1 to L6 added to the plan's Learning and tutoring section, linking this design | The section's next action points here, and each case sits in the step that builds its control point |
 
-Steps 1 and 2 change no tool code and can land first. Step 3 comes before 4 to 10, and 5 before 6, so that reverting 6 leaves a tool that skips `met`. Step 6 merges only once the marketplace pins a commit with step 5, so no session meets a `met` event with a tool that can't skip it. A person moves the marketplace's pins by hand today ([`2148fd5`](https://github.com/tjentic/marketplace/commit/2148fd510df411e2126d2ef7fbd2500da9c89e54)); TJentic's decision D7 proposes Renovate until TJ opens pin pull requests itself.
+Cases marked *observed* depend on what a model does, such as which skill it loads or how much it teaches. They are run in a native session and recorded in the pull request, but a model's behaviour can't be made pass-or-fail, so they are evidence, not gates. Every other case is a deterministic test or a native check of what a client lists.
+
+Step 0 has shipped. Steps 1 and 2 change no tool code and can land first. 3a comes before 3b, and 3b before 4 to 10. 5 comes before 6a, so that reverting 6a leaves a tool that skips `met`, and 6a merges only once the marketplace pins a commit with step 5, so no session meets a `met` event with a tool that can't skip it. 9c can land any time after 3b; until then `met` records no `where`, and contextual questions are as unguarded as they are today. A person moves the marketplace's pins by hand today ([`2148fd5`](https://github.com/tjentic/marketplace/commit/2148fd510df411e2126d2ef7fbd2500da9c89e54)); TJentic's decision D7 proposes Renovate until TJ opens pin pull requests itself.
 
 The concepts step 1 adds, as a proposal for rust-standards to settle in its own pull request. Three more wait for the core step that first uses them, and each is added before that step starts: `generic-types` for `TypedUuid<Message>` in 2b, `trait-objects` for the first port that needs `dyn`, which the core design doesn't plan, and `extension-traits` for the first `#[ext]` in core, where the core design plans none.
 
@@ -663,8 +692,9 @@ The concepts step 1 adds, as a proposal for rust-standards to settle in its own 
 
 - **Prerequisites.** uv and a signed-in gh on each machine, Linux or Windows. The record repository, which exists.
 - **Environments.** Plain Claude Code, plain Codex, `tj claude` and `tj codex` all load the same plugin from the marketplace. A terminal runs the tool from `main` through `uvx` ([4.3](#43-how-a-skill-runs-the-tool)). Publisher and record CI run the tool at a pinned commit.
-- **Order.** As in [build steps](#11-build-steps). Step 6 merges once the marketplace pins step 5, and moves the record repository's verify pin before `met` is released: by Renovate if it is enabled there, otherwise by the step's own pull request to the record repository.
-- **Who notices a failure.** A failed verify run in the record repository emails him, as GitHub does for a run his push started, and from step 9 `due` says so in his next session. A failed publisher check blocks that publisher's pull request.
+- **Order.** As in [build steps](#11-build-steps). Step 6a merges once the marketplace pins step 5, and moves the record repository's verify pin before `met` is released: by Renovate if it is enabled there, otherwise by the step's own pull request to the record repository.
+- **Who notices a failure.** A failed verify run in the record repository emails him, as GitHub does for a run his push started, and from step 9a `due` says so in his next session. A failed publisher check blocks that publisher's pull request.
+- **Recovering a failed verify.** The record is append-only, so a commit that changed earlier text fails `verify` on every later run. If the commit is a tool bug or a hand edit, he reverts it with `git revert`, which restores the earlier text, and names both commits in the record repository's `verify.toml`. `verify` then accepts that pair only when the restored version starts with the version before the break, so no event is lost and the break stays in the history. If `verify` fails because its pin is behind the tool, the fix is the pin, not the record.
 - **Rollback.** Revert the step's pull request and let the marketplace pin follow. Never edit the record to roll back: it keeps every event, and from step 5 the previous tool skips an event kind it doesn't know.
 
 ---
@@ -676,21 +706,21 @@ The [Python design checklist](https://github.com/tjentic/python-standards/blob/5
 | Decision | Answer |
 | --- | --- |
 | Distribution | The existing `learning` distribution, a workspace member, moved to `plugins/learning/tool/` |
-| Modules | `learning.events` gains `Met`; `learning.progress` gains the met status and the new `next` order; new `learning.gaps` owns the actions for a piece's concepts and its warm-up list; new `learning.imports` owns the import file and its translation into events; `learning.concepts` gains `Retired`, `format` and the comparison with a previous map. No bucket module |
+| Modules | `learning.events` gains `Met` and `MapMoved`; `learning.progress` gains the met status and the new `next` order; new `learning.gaps` owns the actions for a piece's concepts and its warm-up list; new `learning.imports` owns the import file and its translation into events; new `learning.checkout` reads a work checkout's remote and commit; `learning.concepts` gains `Retired`, `format` and the comparison with a previous map. No bucket module |
 | Public API | The `learning` command, its JSON output and the `LEARNING_READ_ONLY` variable. Nothing is imported by other packages |
-| Entry point and I/O | `learning.cli:main` reads the arguments, `LEARNING_READ_ONLY` and the clock once, into its `Environment` and `Workspace.now`; `learning.github` is the only module that runs `gh`; importing a module does no I/O |
-| Dependency direction | `concepts` and `events` ← `progress` ← `gaps` ← `commands` ← `cli`; `imports` uses `concepts` and `events`; `store` and `library` reach GitHub only through `github`. No cycle |
-| Records and values | Frozen pydantic dataclasses with `extra="forbid"`, as today: `Met` (concept, time, `map_commit`, optional `where`), `Retired` (id, reason), `ImportEntry` (legacy text, ids, verdict), `Gap` (concept, status, action) and `Gaps` (gaps, warm-up ids, unknown ids, whether to split). Each is checked where it is parsed |
-| Closed choices | `Status` in `learning.verdict` gains `MET`; `EventKind` gains `MET`; `NextKind` gains `MET` and `PREREQUISITE`, each with its heading on the member; a new `Action` enum (`introduce`, `remind`, `review`, `none`) does the same; the CLI's `Command` gains `MET`, `GAPS` and `IMPORT` |
-| Protocols | The existing `GitHub` protocol gains repository visibility, the latest workflow run and the signed-in accounts, and `InMemoryGitHub` implements them. No new protocol: nothing else has two implementations |
+| Entry point and I/O | `learning.cli:main` reads the arguments, standard input for `record`, `LEARNING_READ_ONLY` and the clock once, into its `Environment` and `Workspace.now`; `learning.github` is the only module that runs `gh`, and `learning.checkout` runs `git` on the work as `verify`'s `GitHistory` does on the record; importing a module does no I/O |
+| Dependency direction | `concepts` and `events` ← `progress` ← `gaps` ← `commands` ← `cli`; `imports` uses `concepts` and `events`; `store` and `library` reach GitHub only through `github`; `commands` takes the work's repository from `checkout` and its visibility from `github`. No cycle |
+| Records and values | Frozen pydantic dataclasses with `extra="forbid"`, as today: `Met` (concept, time, `map_commit`, optional `where`), `MapMoved` (location, time), `Retired` (id, reason), `ImportEntry` (legacy text, ids, verdict), `Gap` (concept, status, action), `Gaps` (gaps, warm-up ids, unknown ids, whether to split) and `Work` (GitHub's `full_name`, commit, path, visibility). Each is checked where it is parsed |
+| Closed choices | `Status` in `learning.verdict` gains `MET`; `EventKind` gains `MET` and `MAP_MOVED`; `NextKind` gains `MET` and `PREREQUISITE`, each with its heading on the member; a new `Action` enum (`introduce`, `remind`, `review`, `none`) does the same; a new `Visibility` enum (`public`, `private`, `internal`) parses GitHub's value, and only `PUBLIC` lets work text through; the CLI's `Command` gains `MET`, `GAPS`, `IMPORT` and `MAP_MOVED` |
+| Protocols | The existing `GitHub` protocol gains repository visibility, the latest workflow run, the signed-in accounts and a raw read, and `InMemoryGitHub` implements them. A new `Checkout` protocol has the real `git` reader and an in-memory fake, because tests need work checkouts with every kind of remote |
 | Dispatch | Replay's `singledispatch` gains a `Met` handler, `render`'s gains the new results, and `HANDLERS` gains `met`, `gaps` and `import` |
 | Behaviour owner | `ConceptMap.closure(ids)` returns the prerequisites in map order; `Progress.action(now)` gives a concept's action; `ImportFile.events(map, at)` builds the events; `Repository` carries its visibility |
 | Open modelling choice | How learner commands read tolerantly. Recommended: a pre-pass over the parsed TOML that drops unknown event kinds and fields with a warning, so the models stay strict and `verify` uses them unchanged. The alternative, a second lenient model per event, doubles every event type |
-| Exceptions | Under `LearningError`, each in the module that raises it: `UnknownFormatError` (`concepts`), `PublicRecordError` and `ReadOnlyError` (`store`), `PrivateSourceError` (`commands`), `RemovedConceptError` (`concepts`), and `AlreadyImportedError` and `ImportFileError` (`imports`). A malformed import file's pydantic error is translated with `raise ImportFileError(…) from error`, as `events` and `concepts` already do. Bad command-line input stays argparse's |
+| Exceptions | Under `LearningError`, each in the module that raises it: `UnknownFormatError` and `RemovedConceptError` (`concepts`); `PublicRecordError`, `ReadOnlyError` and `AmbiguousRecordError` (`store`); `PrivateSourceError` (`commands`); `AlreadyImportedError` and `ImportFileError` (`imports`). A malformed import file's pydantic error is translated with `raise ImportFileError(…) from error`, and a failed `git` call with `raise CheckoutError(…) from error`, which `commands` treats as private. Bad command-line input stays argparse's |
 | Absence and failure | A concept already met, and a private repository's `where`, are normal outcomes, returned as such; every other failure is raised |
 | Reporting | Unchanged: `main` prints one message and exits non-zero |
 | Packages compared | No new package. py-fsrs, pydantic and tomlkit stay; [5.2](#52-spaced-repetition-libraries) has the scheduler survey; `uv export` writes the constraints |
-| Tests | Each case in [build steps](#11-build-steps), in `tests/` mirroring its module, against `InMemoryGitHub` with the clock passed in, named for the behaviour as `test_progress.py` does: for example `test_met_is_not_evidence`, `test_next_offers_what_a_met_concept_needs_first`, `test_gaps_lists_prerequisites_as_warm_up`, `test_import_writes_once`, `test_replay_matches_the_golden_fixture` and `test_read_only_refuses_every_write`. The golden replay is a checked-in fixture. Both clients' runs in steps 2 and 3 are native checks recorded in the pull request |
+| Tests | Each case in [build steps](#11-build-steps), in `tests/` mirroring its module, against `InMemoryGitHub` and the in-memory checkout with the clock passed in, named for the behaviour as `test_progress.py` does: for example `test_met_is_not_evidence`, `test_next_offers_what_a_met_concept_needs_first`, `test_gaps_lists_prerequisites_as_warm_up`, `test_import_writes_once`, `test_replay_matches_the_golden_fixture`, `test_read_only_refuses_every_write`, `test_record_reads_the_answer_from_stdin`, `test_where_is_dropped_unless_public` and `test_two_matching_records_are_refused`. The golden replay is a checked-in fixture. Observed cases are recorded in the pull request |
 | Toolchain | Python 3.12 unchanged. The workspace member path changes, and CI gains the constraints drift check |
 
 ---
@@ -701,33 +731,34 @@ The [Python design checklist](https://github.com/tjentic/python-standards/blob/5
 | --- | --- | --- | --- | --- |
 | Skill names | `learn` and `tutor`, as TJentic's plan names them | Keep `explain` and `quiz` | One rename across skills and docs | Proposed |
 | Recording exposure | A `met` event that is never evidence | Nothing recorded; counting merged code as knowledge | A status that says only "an agent showed him this" | Proposed |
-| Teaching a piece | Only the concepts its code uses, at most three, with prerequisites cleared in the warm-up | Teach every unseen prerequisite first, as `explain` does; a placement test | The guarantee that every prerequisite is taught before it is used | Proposed |
+| Teaching a piece | Only the concepts its code uses, at most three taught, with prerequisites cleared in the warm-up. Shipped in today's skills by [#5](https://github.com/tjentic/learning-standards/pull/5) | Teach every unseen prerequisite first, as `explain` did; a placement test | The guarantee that every prerequisite is taught before it is used | Shipped 30 Nov in the skills; the tool's part proposed |
 | What `next` checks first | Met concepts, then what they need, before anything new | The map's order alone | A strict path through the map | Proposed |
-| Map versioning | Permanent ids, `[[retired]]`, tolerant reading and a map `format` | Renaming ids with an alias table | Ever renaming an id | Proposed |
+| Map versioning | Permanent ids, `[[retired]]`, tolerant reading, a map `format` and `map-moved` | Renaming ids with an alias table; relying on GitHub's redirect | Ever renaming an id | Proposed |
 | Record versioning | No format number: new event kinds only, skipped by older tools | A header or a format-marker event | Changing an existing kind's meaning in place | Proposed |
 | Surviving library changes | Pinned parameters, constraints and a golden replay | Storing schedules; trusting library defaults | A free py-fsrs upgrade: each needs the replay to pass | Proposed |
 | The tool's language | Python on py-fsrs; the fsrs crate for any port | Rust now; `tj learn` inside TJ | A Rust tool until he can write it | Proposed, confirming 29 Nov |
 | How skills run the tool | From beside them in the plugin, with constraints | The publisher's `main` through `uvx`, as today; PyPI with a version in each skill | A tool fix reaches sessions only when the marketplace pin moves | Proposed |
-| Where the record lives and how it is found | `<login>/learning` through `gh`, trying each signed-in account | A per-machine setting | Records under any other name, except with `--record` | Agreed 29 Nov; the account search proposed |
-| Private work repositories | No `where` and no contextual question from a private repository | Record everything; a list of owners he trusts | Questions about employer code, which use the map's bank instead | Proposed |
+| Where the record lives and how it is found | `<login>/learning` through `gh`; then the one private `learning` holding the subject's file among his other signed-in accounts; reads by raw media type | A per-machine setting | Records under any other name, except with `--record` | Agreed 29 Nov; the account search and raw reads proposed |
+| Private work repositories | The tool reads the work's repository from its checkout and keeps nothing from one that isn't public, failing closed | Trust what the agent names; record everything; a list of owners he trusts | Questions about employer code, which use the map's bank instead | Proposed |
 | Carrying the C++ entries | After cpp-standards has a map, through a reviewed import file in one write | Import now against a draft map; drop them | Importing before the map exists | Wait agreed 29 Nov; method proposed |
 | What TJ adds | L1 to L6 in TJentic's plan, with writes through TJ's tool | Hooks into each client | Nothing: TJ's principle rules out hooks | Proposed |
-| Who writes the code | An agent, with study mode on request | Tommy writes each concept's first use | Practice writing each concept first | Open |
+| Who writes the code | The agent by default; Tommy writes the second use of each newly taught pattern, kept small | The agent writes everything; Tommy writes each concept's first use | Some build speed, and practice on first uses | Open: [15](#15-open-questions) |
 
 ---
 
 ## 15. Open questions
 
-- [ ] Who writes tomorrow's code: an agent for every piece, as recommended, or Tommy for the first use of each new concept? (owner: Tommy)
-- [ ] Does "no placement test" (29 Nov) still hold, now that the warm-up clears the basics under each piece? Recommended: yes; the warm-up is a placement test spread over the first days, driven by the code. (owner: Tommy)
-- [ ] How often may `tutor` interrupt a build: once per finished piece, as recommended, once per pull request, or only when asked? (owner: Tommy)
-- [ ] Is 10 reviews a day the right budget? (owner: Tommy)
-- [ ] Should code he writes himself count as evidence? Recommended: no, but questions about it do. (owner: Tommy)
-- [ ] Keep `learning@tjentic` in TJentic's shared settings, or move it to his personal layer once TJ reads it, as recommended? (owner: Tommy)
-- [ ] Port the tool to Rust later as a study project he writes himself? Recommended: yes, once his record shows the errors, traits and modules areas as fluent. (owner: Tommy)
-- [ ] Enable Renovate on the private record repository, so its verify pin moves without a hand edit? (owner: Tommy)
-- [ ] Is keeping nothing from private repositories right, or should repositories he owns privately be trusted, with a list in the record repository? Recommended: nothing from private repositories until he has one he wants questions about. (owner: Tommy)
-- [ ] Approve TJentic's decision D7, so the marketplace's pins, which steps 5 and 6 wait on, move without a hand edit? (owner: Tommy)
+Each question carries the recommendation an independent review made, for Tommy to accept or change.
+
+- [ ] **Who writes the code?** Recommended: the agent by default, and Tommy writes the second use of each newly taught pattern, kept small ([7.4](#74-who-writes-the-code)). (owner: Tommy)
+- [ ] **Placement test?** Recommended: keep "no placement test" (29 Nov). The warm-up does the same job over the first days, driven by the code. (owner: Tommy)
+- [ ] **How often may `tutor` interrupt?** Recommended: once per piece, with Skip offered, as [#5](https://github.com/tjentic/learning-standards/pull/5) ships. (owner: Tommy)
+- [ ] **Daily budget?** Recommended: start at 5 while the warm-up backlog exists, then the tool's 10. (owner: Tommy)
+- [ ] **Does code he writes himself count as evidence?** Recommended: no. Questions about it do. (owner: Tommy)
+- [ ] **Where is the plugin selected?** Recommended: keep `learning@tjentic` in TJentic's shared settings now, and move it to his personal layer once TJ reads that layer. (owner: Tommy)
+- [ ] **Port the tool to Rust?** Recommended: later, as a study project he writes, once his record shows the errors, traits and modules areas as fluent. (owner: Tommy)
+- [ ] **Renovate and D7?** Recommended: approve both: Renovate on the record repository, so its verify pin moves without a hand edit, and TJentic's D7, so the marketplace's pins, which steps 5 and 6a wait on, move too. (owner: Tommy)
+- [ ] **Private repositories?** Recommended: record nothing from them, including ones he owns, until he has one he wants questions about. (owner: Tommy)
 
 ---
 
@@ -739,11 +770,11 @@ The [Python design checklist](https://github.com/tjentic/python-standards/blob/5
 | Date | Change |
 | --- | --- |
 | 29 Nov 2026 | Agreed and built: `explain` and `quiz`, the TOML map and event log, FSRS through py-fsrs, the record found through `gh`, six decisions ([#1](https://github.com/tjentic/learning-standards/pull/1) to [#3](https://github.com/tjentic/learning-standards/pull/3)) |
-| 30 Nov 2026 | Proposed: the page moves to `docs/design/learning-system/`; `learn` and `tutor`; the `met` event and status; the new `next` order; `gaps` with its warm-up list, `met`, `import` and `--version`; teaching only what a piece's code uses; map versioning and a map `format`, with no record format; the tool beside the skills with constraints and pinned parameters; nothing kept from private repositories; the record found under any signed-in `gh` account; `LEARNING_READ_ONLY`; teaching during implementation; TJ's cases L1 to L6; the C++ import method; the library survey repeated with Rust candidates |
+| 30 Nov 2026 | Proposed: the page moves to `docs/design/learning-system/`; `learn` and `tutor`; the `met` event and status; the new `next` order; `gaps` with its warm-up list, `met`, `map-moved`, `import` and `--version`; teaching only what a piece's code uses, shipped in the skills by #5; map versioning and a map `format`, with no record format; raw reads for records over 1 MB; answers on standard input; the tool beside the skills with constraints and pinned parameters; the work's repository read from its checkout, and nothing kept from one that isn't public; the record found under one other signed-in `gh` account; `LEARNING_READ_ONLY`; `verify.toml` for a reverted break; teaching during implementation; TJ's cases L1 to L6; the C++ import method; the library survey repeated with Rust candidates |
 
 </details>
 
-Not verified: how either client invokes the renamed skills, running the tool from an installed plugin's folder (the step 3 spike), the fsrs crate replaying the golden fixture, Codex's skill picker with these names, and the account search with two signed-in `gh` accounts (its flags exist in gh 2.106). Code read on 30 Nov 2026: learning-standards at `f348edc`, rust-standards at `263f041`, TJentic `main` at `648f0a4` and its `docs/core-design` branch at `81f7428`, and the legacy sources at the SHAs linked above.
+Not verified: how either client invokes the renamed skills, running the tool from an installed plugin's folder (build step 3a), the fsrs crate replaying the golden fixture, Codex's skill picker with these names, the account search with two signed-in `gh` accounts (its flags exist in gh 2.106), and writing a record over 1 MB through the contents API, whose reference states no limit. Code read on 30 Nov 2026: learning-standards at `f348edc`, rust-standards at `263f041`, TJentic `main` at `648f0a4` and its `docs/core-design` branch at `81f7428`, and the legacy sources at the SHAs linked above.
 
 ---
 
