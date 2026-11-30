@@ -10,7 +10,7 @@ Teach from the learner's concept map and the language's own teaching guide. This
 ## Run the tool
 
 The tool is the `learning` command. If it is not on `PATH`, run it with
-`uvx --from <plugin root>/packages/learning learning`, where the plugin root is two directories above the folder that holds this `SKILL.md`. Always pass `--json`. The subject is the language, such as `rust`. The tool finds the learner's record repository from their signed-in `gh`.
+`uvx --from "git+https://github.com/tjentic/learning-standards#subdirectory=packages/learning" learning`. Always pass `--json`. The subject is the language, such as `rust`. The tool finds the learner's record repository from their signed-in `gh`.
 
 If the tool says the subject has no record, tell the learner it needs `learning start <subject> OWNER/REPO`. Do not create it for them.
 

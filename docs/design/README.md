@@ -5,7 +5,7 @@
 | Status | Agreed 29 Nov 2026, with every recommendation in [decisions](#8-decisions) accepted |
 | Owner | Tommy Seery |
 | Scope | The learning plugin and tool; the files each language publisher and the learner's record repository hold |
-| Implemented in | This repository, `packages/learning/` and `skills/` |
+| Implemented in | This repository, `packages/learning/` and `plugins/learning/` |
 
 ### In 30 seconds
 
@@ -175,7 +175,7 @@ FSRS's `Easy` rating goes unused: no one can judge "effortless" consistently.
 
 ### 3.4 Packaging
 
-The repository is a script repository. The tool is its workspace member `packages/learning/` and exposes a `learning` command. Skills run `uvx --from <plugin root>/packages/learning learning …`, which builds in uv's cache, not the plugin directory. `uv tool install "git+https://github.com/tjentic/learning-standards#subdirectory=packages/learning"` makes the command available in a plain terminal too.
+The repository is a script repository. The tool is its workspace member `packages/learning/` and exposes a `learning` command. Skills run `uvx --from "git+https://github.com/tjentic/learning-standards#subdirectory=packages/learning" learning …`, which builds in uv's cache, not the plugin directory. The plugin lives at `plugins/learning/`, and a client may install only that folder, so the tool is fetched by its Git location, not by a path beside the skills. `uv tool install "git+https://github.com/tjentic/learning-standards#subdirectory=packages/learning"` makes the command available in a plain terminal too.
 
 ### 3.5 Finding the record on any machine
 
