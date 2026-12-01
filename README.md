@@ -43,7 +43,7 @@ uvx --from "git+https://github.com/tjentic/learning-standards#subdirectory=packa
 
 The second command commits `rust.toml` to your private `learning` repository and prints `Started rust in rust.toml: 24 concepts from tjentic/rust-standards:standards/guide/concepts.toml`. The third prints the first concept, its checks and how Rust is taught.
 
-[Keep a record](docs/keep-a-record/README.md) · [Enable the plugin](docs/enable-plugin/README.md) · [Add a language](docs/add-a-language/README.md) · [Read the design](docs/design/learning-system/README.md)
+[Keep a record](docs/keep-a-record/README.md) · [Enable the plugin](docs/enable-plugin/README.md) · [Add a language](docs/add-a-language/README.md) · [Read the design](designs/learning-system.md)
 
 ## Commands
 
