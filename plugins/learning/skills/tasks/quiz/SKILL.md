@@ -16,14 +16,14 @@ The tool is the `learning` command. If it is not on `PATH`, run it with
 
 1. Run `learning next <subject> --json`. If it reports an open question, resume that question; the tool refuses a new one until it is closed. Otherwise run `learning ask <subject> --json`, which picks the concept and its next bank question.
 2. For a debrief, choose a concept from `learning show <subject> --json` that the work actually used, preferring one taught for it, and write one question about a decision in that work. Offer it with an explicit Skip option, and run `learning ask <subject> --concept <id> --question "<text>" --json` only once the learner accepts. Offer one debrief after each chunk of a [lesson on a finished change](../explain/SKILL.md#lesson-on-a-finished-change), about that chunk, and whenever the learner asks for one. Unasked, offer at most one per chunk, only between chunks and never while you write the learner's project.
-3. Put the printed `question.question` to the learner and wait. Do not teach, hint or reveal the checks first. If they ask for a hint, give one and remember to pass `--hinted`.
+3. Put the printed `question.question` to the learner and wait, keeping the checks unrevealed. If they ask for a hint, give one and pass `--hinted`.
 
 ## Judge
 
 `lesson.concept.checks` is the rubric. Judge every check, and no others, from the learner's answer alone:
 
 - **met** means the answer asserts the point correctly, in any wording.
-- **missed** means it is absent, wrong or only implied. Credit nothing the learner did not say, and nothing you said or hinted.
+- **missed** means it is absent, wrong or only implied. Credit only what the learner said, not what you said or hinted.
 
 Every check id goes in exactly one of the two lists. The tool rejects missing, unknown or repeated ids.
 
@@ -37,7 +37,7 @@ Run the tool as one command with the learner's answer in their own words, trimme
 learning record <subject> <question id> --answer "<their answer>" --met <ids> --missed <ids> --judge <your model id> [--hinted] --json
 ```
 
-Separate ids with commas, and pass `--met ""` or `--missed ""` for an empty list. Never pass a verdict: the tool computes it. The exchange ends only when the tool prints the concept's new `progress`. Tell the learner their status and the date of the next review.
+Separate ids with commas, and pass `--met ""` or `--missed ""` for an empty list. The tool computes the verdict. The exchange ends only when the tool prints the concept's new `progress`. Tell the learner their status and the date of the next review.
 
 - If the learner declines or cannot answer, run `learning record <subject> <question id> --skipped --json`. A skip is not evidence.
 - If the learner says they are struggling with a concept, run `learning struggling <subject> <concept> --json`.
