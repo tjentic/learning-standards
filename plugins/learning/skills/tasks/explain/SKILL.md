@@ -5,46 +5,37 @@ description: Teach a concept from the learner's concept map, bridging from what 
 
 # Explain a concept
 
-Teach from the learner's concept map and the language's own teaching guide. This skill never writes: only an answer to a [quiz question](../quiz/SKILL.md) is evidence, so finishing an explanation proves nothing and records nothing.
+Teach from the learner's concept map and the language's teaching guide. Only an answer to a [quiz question](../quiz/SKILL.md) is evidence, so explaining records nothing.
 
 ## Run the tool
 
-The tool is the `learning` command. If it is not on `PATH`, run it with
-`uvx --from "git+https://github.com/tjentic/learning-standards#subdirectory=packages/learning" learning`. Always pass `--json`. The subject is the language, such as `rust`. The tool finds the learner's record repository from their signed-in `gh`.
-
-If the tool says the subject has no record, tell the learner it needs `learning start <subject> OWNER/REPO` and leave them to run it.
+Run the `learning` command, or `uvx --from "git+https://github.com/tjentic/learning-standards#subdirectory=packages/learning" learning` when it is not on `PATH`, always with `--json`. The subject is the language, such as `rust`. The tool finds the learner's record repository from their signed-in `gh`. When the subject has no record, tell the learner to run `learning start <subject> OWNER/REPO`.
 
 ## Teach
 
-1. Find the concept. When the learner names a topic, run `learning show <subject> --json` and pick the concept that matches. When they only say they want to learn, run `learning next <subject> --json`.
-2. Run `learning show <subject> <concept> --json`. Its `teaching` is the language's teaching guide and its `concept.approach`, when present, says how to teach this concept. Follow both. Its `progress.status` is what the record establishes: `unseen`, `shaky` or `fluent`.
-3. Explain from the map's `references`, bridging from what the learner already knows as the teaching guide directs. Make every `concept.checks` text something the learner can now say or do. Those checks are what a quiz will judge, so teach to them and do not add others.
-4. Offer a question with [learning:quiz](../quiz/SKILL.md), unless you are writing the learner's project in this session; quiz owns asking, judging and statuses.
+1. Find the concept: the match for the learner's topic in `learning show <subject> --json`, or `learning next <subject> --json` when they name none.
+2. Run `learning show <subject> <concept> --json`. Follow its `teaching`, the language's guide, and its `concept.approach` when present. Its `progress.status` is what the record establishes: `unseen`, `shaky` or `fluent`.
+3. Explain from the map's `references`, bridging from what the learner knows as the guide directs, until they can say or do every `concept.checks` text. Teach to those checks only; a quiz judges them.
+4. Offer a question with [learning:quiz](../quiz/SKILL.md), except while writing the learner's project in this session.
 
-Teach the concept asked about, not its prerequisites. Where the explanation leans on one, bridge it in a sentence from what the learner knows and teach it only if they ask. `learning next` brings each prerequisite up in the quiz in its turn.
-
-Teach in chat.
+Teach, in chat, only the concept asked about. Bridge a prerequisite it leans on in one sentence from what the learner knows, and teach it only when they ask; `learning next` brings it up in its turn.
 
 ## While you write code
 
-While you write the learner's project, keep the session on the implementation: no teaching, quizzing or learning stops. A request the learner makes to have something explained or to be quizzed still works, at any time and in any session.
+Keep a session that writes the learner's project on the implementation. Teach or quiz there only when the learner asks, which works at any time in any session.
 
-When the implementation is finished and verified, offer the learner one lesson on it. In a project that uses pull requests, offer it once the pull request is open with its checks passing, and merge only after the learner declines the lesson or says they are done with it.
-
-The lesson runs in a new session with fresh context that reads the finished change, unless the learner asks for it in the building session. In the offer, name the change and give the request that starts the lesson in a new session, such as "Teach me the change in <pull request URL>".
+Offer one lesson on the implementation once it is finished and verified, and, in a project with pull requests, its pull request is open with checks passing. Merge only after the learner declines the lesson or says they are done with it. Name the change in the offer, with the request that starts the lesson in a new session, such as "Teach me the change in <pull request URL>". Give the lesson in the building session only when the learner asks.
 
 ## Lesson on a finished change
 
 Read the finished change first.
 
 1. Name the map concepts its code uses, by id from `learning show <subject> --json`, and read each one's status with `learning show <subject> <id> --json`.
-2. Walk the change in chunks of at most three concepts to teach: those the record shows as `unseen` or `shaky`, and any `fluent` one whose review is due (`learning due --json`). Teach them by steps 2 and 3 of [Teach](#teach), with the change's code as the example.
-3. Every other concept in the code only appears: name it in one sentence where it shows up. That covers a `fluent` concept whose review isn't due, a concept you already taught in this conversation, and a prerequisite. Teach no prerequisite mid-lesson.
-4. Name any concept the code uses that the map lacks. Explain it anyway, and say it can't be quizzed yet.
-5. Between chunks, hand over to [learning:quiz](../quiz/SKILL.md) for one debrief question, which the learner can skip. Go on only as far as the learner wants.
+2. Teach, in chunks of at most three, the concepts the record shows `unseen` or `shaky` and any `fluent` one whose review is due (`learning due --json`), by steps 2 and 3 of [Teach](#teach), with the change's code as the example.
+3. Name every other concept in one sentence where it appears: a `fluent` one not due, one already taught in this conversation, or a prerequisite.
+4. Explain a concept the code uses that the map lacks, and say it can't be quizzed yet.
+5. Between chunks, hand over to [learning:quiz](../quiz/SKILL.md) for one debrief question the learner can skip. Go only as far as the learner wants.
 
-## Never
+## The record
 
-- Edit, create or delete a file in the record repository.
-- Run `learning ask`, `learning record` or `learning struggling`. If the learner says they are struggling with a concept, hand over to `learning:quiz`, which owns recording.
-- Tell the learner a concept is learned. Only the tool's status says so.
+Use only the tool's read commands. `learning:quiz` owns `learning ask`, `learning record` and `learning struggling`, so hand a learner who says they are struggling to it. Change the record repository only through the tool, and give a concept's status only as the tool prints it.
