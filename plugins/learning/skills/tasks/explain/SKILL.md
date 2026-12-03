@@ -12,18 +12,18 @@ Teach from the learner's concept map and the language's own teaching guide. This
 The tool is the `learning` command. If it is not on `PATH`, run it with
 `uvx --from "git+https://github.com/tjentic/learning-standards#subdirectory=packages/learning" learning`. Always pass `--json`. The subject is the language, such as `rust`. The tool finds the learner's record repository from their signed-in `gh`.
 
-If the tool says the subject has no record, tell the learner it needs `learning start <subject> OWNER/REPO`. Do not create it for them.
+If the tool says the subject has no record, tell the learner it needs `learning start <subject> OWNER/REPO` and leave them to run it.
 
 ## Teach
 
 1. Find the concept. When the learner names a topic, run `learning show <subject> --json` and pick the concept that matches. When they only say they want to learn, run `learning next <subject> --json`.
 2. Run `learning show <subject> <concept> --json`. Its `teaching` is the language's teaching guide and its `concept.approach`, when present, says how to teach this concept. Follow both. Its `progress.status` is what the record establishes: `unseen`, `shaky` or `fluent`.
 3. Explain from the map's `references`, bridging from what the learner already knows as the teaching guide directs. Make every `concept.checks` text something the learner can now say or do. Those checks are what a quiz will judge, so teach to them and do not add others.
-4. Offer a question with [learning:quiz](../quiz/SKILL.md), unless you are writing the learner's project in this session. Do not ask one, judge an answer or give a status here.
+4. Offer a question with [learning:quiz](../quiz/SKILL.md), unless you are writing the learner's project in this session; quiz owns asking, judging and statuses.
 
 Teach the concept asked about, not its prerequisites. Where the explanation leans on one, bridge it in a sentence from what the learner knows and teach it only if they ask. `learning next` brings each prerequisite up in the quiz in its turn.
 
-Teach in chat, never in code comments.
+Teach in chat.
 
 ## While you write code
 
@@ -41,7 +41,7 @@ Read the finished change first.
 2. Walk the change in chunks of at most three concepts to teach: those the record shows as `unseen` or `shaky`, and any `fluent` one whose review is due (`learning due --json`). Teach them by steps 2 and 3 of [Teach](#teach), with the change's code as the example.
 3. Every other concept in the code only appears: name it in one sentence where it shows up. That covers a `fluent` concept whose review isn't due, a concept you already taught in this conversation, and a prerequisite. Teach no prerequisite mid-lesson.
 4. Name any concept the code uses that the map lacks. Explain it anyway, and say it can't be quizzed yet.
-5. After a chunk, never in the middle of one, hand over to [learning:quiz](../quiz/SKILL.md) for one debrief question, which the learner can skip. Go on only as far as the learner wants.
+5. Between chunks, hand over to [learning:quiz](../quiz/SKILL.md) for one debrief question, which the learner can skip. Go on only as far as the learner wants.
 
 ## Never
 
