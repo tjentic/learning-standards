@@ -630,7 +630,7 @@ What doesn't work yet:
 
 ### 9.2 The C++ entries
 
-The "about 100 C++ entries" are TJ Agents' `cpp:knowledge`, at the revision named above. The `tj-agents` organisation that held it is being deleted (6 December 2026), so the import needs a saved copy of that file:
+The "about 100 C++ entries" are TJ Agents' `cpp:knowledge`, at the revision named above:
 
 | Section | Entries |
 | --- | --- |
@@ -836,7 +836,7 @@ Still open:
 
 </details>
 
-Not verified: how either client invokes the renamed skills, running the tool from an installed plugin's folder (build step 3a), the fsrs crate replaying the golden fixture, Codex's skill picker with these names, the account search with two signed-in `gh` accounts (its flags exist in gh 2.106), and writing a record over 1 MB through the contents API, whose reference states no limit. Code read on 30 Nov 2026: learning-standards at `f348edc`, rust-standards at `263f041`, TJentic `main` at `648f0a4` and its `docs/core-design` branch at `81f7428`, and the legacy sources at the SHAs linked above.
+Not verified: how either client invokes the renamed skills, running the tool from an installed plugin's folder (build step 3a), the fsrs crate replaying the golden fixture, Codex's skill picker with these names, the account search with two signed-in `gh` accounts (its flags exist in gh 2.106), and writing a record over 1 MB through the contents API, whose reference states no limit. Code read on 30 Nov 2026: learning-standards at `f348edc`, rust-standards at `263f041`, TJentic `main` at `648f0a4` and its `docs/core-design` branch at `81f7428`, and the legacy sources at the SHAs named above.
 
 ---
 
