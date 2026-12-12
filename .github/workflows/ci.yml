@@ -21,7 +21,7 @@ jobs:
       - run: uv run --locked ruff check
       - run: uv run --locked mypy
       - run: uv run --locked pytest
-      - run: uv tool run --isolated --python 3.15 --from git+https://github.com/tjentic/python-standards.git@1f75057d612bc0e4475be650de101f53a94184de check-python-standards --root .
+      - run: uv tool run --isolated --python 3.15 --from git+https://github.com/tjentic/python-standards.git@fad4304f3cc75156c1297fdfe17c8826fcc891eb check-python-standards --root .
       - run: uv build --all-packages
       - name: Run the installed command from a clean tool environment
         run: uv tool run --isolated --from ./packages/learning learning --help
