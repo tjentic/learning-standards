@@ -1,6 +1,6 @@
 ---
 name: explain
-description: Teach a concept from the learner's concept map, bridging from what they already know. Use when the learner asks to learn or understand something or for a lesson on a finished change, and when you have finished and verified an implementation in a project that selects learning, to offer that lesson. Never use it unasked to teach while you write the code. Teaches only and records nothing.
+description: Use when answering a learner who asks to learn a concept of their subject or for a lesson on a finished change, or offering that lesson after a verified implementation in a project that selects learning. Never unasked while writing code.
 ---
 
 # Explain a concept
