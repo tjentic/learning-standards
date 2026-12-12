@@ -1,6 +1,6 @@
 ---
 name: quiz
-description: "Use when quizzing the learner on a concept and recording the result: after each lesson chunk, or when they ask to be quizzed, want a debrief on finished work, have a review due or struggle with a concept. Never unasked while writing code."
+description: "Use when quizzing the learner on a concept and recording the result: after each lesson chunk, or when they ask for a quiz or a debrief on finished work, have a review due or say they are struggling with a concept. Never unasked while writing code."
 ---
 
 # Quiz a concept
