@@ -1,6 +1,6 @@
 ---
 name: explain
-description: Use when teaching a concept the learner asks about or a lesson on a finished change, or offering that lesson once you have finished and verified an implementation. Never use it unasked while writing code.
+description: Use when teaching a concept the learner asks about or a lesson on a finished change, or offering that lesson once you have finished and verified an implementation in a project that selects learning. Never unasked while writing code.
 ---
 
 # Explain a concept
