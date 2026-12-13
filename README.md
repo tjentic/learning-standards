@@ -35,13 +35,13 @@ Try it against the Rust map, in any directory with [uv](https://docs.astral.sh/u
 
 ```sh
 gh repo create learning --private
-uvx --from "git+https://github.com/tjentic/learning-standards#subdirectory=packages/learning" \
-  learning start rust tjentic/rust-standards
-uvx --from "git+https://github.com/tjentic/learning-standards#subdirectory=packages/learning" \
+uvx --from "git+https://github.com/tommystandards/learning-standards#subdirectory=packages/learning" \
+  learning start rust tommystandards/rust-standards
+uvx --from "git+https://github.com/tommystandards/learning-standards#subdirectory=packages/learning" \
   learning next rust
 ```
 
-The second command commits `rust.toml` to your private `learning` repository and prints `Started rust in rust.toml: 24 concepts from tjentic/rust-standards:standards/guide/concepts.toml`. The third prints the first concept, its checks and how Rust is taught.
+The second command commits `rust.toml` to your private `learning` repository and prints `Started rust in rust.toml: 24 concepts from tommystandards/rust-standards:standards/guide/concepts.toml`. The third prints the first concept, its checks and how Rust is taught.
 
 [Keep a record](docs/keep-a-record/README.md) · [Enable the plugin](docs/enable-plugin/README.md) · [Add a language](docs/add-a-language/README.md) · [Read the design](designs/learning-system.md)
 
