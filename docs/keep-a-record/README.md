@@ -6,11 +6,11 @@ The record is a private repository of yours, `<your login>/learning`, with one T
 
 ```sh
 gh repo create learning --private
-uvx --from "git+https://github.com/tjentic/learning-standards#subdirectory=packages/learning" \
-  learning start rust tjentic/rust-standards
+uvx --from "git+https://github.com/tommystandards/learning-standards#subdirectory=packages/learning" \
+  learning start rust tommystandards/rust-standards
 ```
 
-`learning start` prints `Started rust in rust.toml: 24 concepts from tjentic/rust-standards:standards/guide/concepts.toml` and commits `rust.toml`, which holds only its header. The second argument is the language publisher, `OWNER/REPO` or `OWNER/REPO:PATH` when its map is not at `standards/guide/concepts.toml`.
+`learning start` prints `Started rust in rust.toml: 24 concepts from tommystandards/rust-standards:standards/guide/concepts.toml` and commits `rust.toml`, which holds only its header. The second argument is the language publisher, `OWNER/REPO` or `OWNER/REPO:PATH` when its map is not at `standards/guide/concepts.toml`.
 
 To use another repository, pass `--record OWNER/REPO` to every command.
 
@@ -44,7 +44,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884
-      - run: uv tool run --isolated --python 3.12 --from "git+https://github.com/tjentic/learning-standards.git@COMMIT#subdirectory=packages/learning" learning verify
+      - run: uv tool run --isolated --python 3.12 --from "git+https://github.com/tommystandards/learning-standards.git@COMMIT#subdirectory=packages/learning" learning verify
         env:
           GH_TOKEN: ${{ github.token }}
 ```

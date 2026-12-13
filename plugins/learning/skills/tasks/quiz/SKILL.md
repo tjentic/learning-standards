@@ -9,7 +9,7 @@ Ask one question, judge the answer one check at a time, and record it through th
 
 ## Run the tool
 
-Run the `learning` command, or `uvx --from "git+https://github.com/tjentic/learning-standards#subdirectory=packages/learning" learning` when it is not on `PATH`, always with `--json`. The subject is the language, such as `rust`.
+Run the `learning` command, or `uvx --from "git+https://github.com/tommystandards/learning-standards#subdirectory=packages/learning" learning` when it is not on `PATH`, always with `--json`. The subject is the language, such as `rust`.
 
 ## Ask
 

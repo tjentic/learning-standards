@@ -2,7 +2,7 @@
 
 | Fact | Value |
 | --- | --- |
-| Status | Proposed 30 Nov 2026. Tommy decided every question it raised the same day ([15](#15-questions-decided)), including who writes the code ([7.4](#74-who-writes-the-code)). Later that day he moved teaching out of the build ([#6](https://github.com/tjentic/learning-standards/pull/6)), which leaves one question open ([15](#15-questions-decided)). It revises the version agreed and built on 29 Nov 2026; the [change log](#16-status-and-change-log) says what changed |
+| Status | Proposed 30 Nov 2026. Tommy decided every question it raised the same day ([15](#15-questions-decided)), including who writes the code ([7.4](#74-who-writes-the-code)). Later that day he moved teaching out of the build ([#6](https://github.com/tommystandards/learning-standards/pull/6)), which leaves one question open ([15](#15-questions-decided)). It revises the version agreed and built on 29 Nov 2026; the [change log](#16-status-and-change-log) says what changed |
 | Owner | Tommy Seery |
 | Scope | The `learn` and `tutor` skills and the `learning` tool in this repository, the concept map each language publisher holds, and Tommy's private record repository, which also holds his settings |
 | Built so far | The 29 Nov version: `packages/learning/`, `plugins/learning/` (skills `explain` and `quiz`), the Rust concept map and Tommy's record repository |
@@ -15,7 +15,7 @@
 - The record gains a `met` event: an agent introduced a concept, usually in a lesson on TJentic's code. It is never evidence. Only evidence moves a concept past `met`: his own answers, or legacy entries he reviews and imports.
 - The skills become `learn`, which introduces the concepts a finished change uses and records that he met them, and `tutor`, which asks, judges each check and records the answer. The basics underneath are cleared by a short quiz warm-up, not by lessons, and after each chunk of a lesson `tutor` asks one skippable question about it.
 - The tool stays Python on [py-fsrs](https://github.com/open-spaced-repetition/py-fsrs). It moves beside the skills so both ship at one pin, and its library and scheduler parameters are pinned so an upgrade can't move a due date unseen. The [fsrs crate](https://crates.io/crates/fsrs) is the choice if it is ever ported to Rust.
-- Tomorrow works with today's `explain` and `quiz`, which [#5](https://github.com/tjentic/learning-standards/pull/5) and [#6](https://github.com/tjentic/learning-standards/pull/6) changed on 30 Nov, so he pastes nothing: nothing is taught while the agent builds, and a lesson follows the finished change. [Tomorrow morning](#8-tomorrow-morning) says what to expect.
+- Tomorrow works with today's `explain` and `quiz`, which [#5](https://github.com/tommystandards/learning-standards/pull/5) and [#6](https://github.com/tommystandards/learning-standards/pull/6) changed on 30 Nov, so he pastes nothing: nothing is taught while the agent builds, and a lesson follows the finished change. [Tomorrow morning](#8-tomorrow-morning) says what to expect.
 
 ```mermaid
 ---
@@ -75,7 +75,7 @@ The 29 Nov version teaches and quizzes from a map. It was not built for learning
 | Problem | Effect | Fixed by |
 | --- | --- | --- |
 | Nothing records that Tommy met a concept | An agent either re-teaches it each time or assumes he knows it because it is in the code | The `met` event ([3.3](#33-the-record)) |
-| `explain` taught every unseen prerequisite first | On his empty record, code that uses newtypes started with ten lessons, from `bindings` to `result` | Fixed in the skills by [#5](https://github.com/tjentic/learning-standards/pull/5) on 30 Nov; `gaps` makes it the tool's job ([7.1](#71-the-procedure)) |
+| `explain` taught every unseen prerequisite first | On his empty record, code that uses newtypes started with ten lessons, from `bindings` to `result` | Fixed in the skills by [#5](https://github.com/tommystandards/learning-standards/pull/5) on 30 Nov; `gaps` makes it the tool's job ([7.1](#71-the-procedure)) |
 | `next` follows the map's order, not the code | `quiz` asks about `cargo-basics` while TJentic's code is full of newtypes | Met concepts are checked before new ones ([3.4](#34-status-is-derived)) |
 | The skills are pinned but the tool floats | Skills at the marketplace's pin run the tool from the publisher's `main` | The tool ships beside the skills ([4.3](#43-how-a-skill-runs-the-tool)) |
 | A record over 1 MB can't be read | The tool reads through GitHub's contents API, which returns no content above 1 MB: about 1,700 questions, half a year to a year at five to ten a day | Reading the raw media type ([3.3](#33-the-record)) |
@@ -99,12 +99,12 @@ Observed on 30 Nov 2026.
 | Part | State | How it was checked |
 | --- | --- | --- |
 | `learning` tool | Nine commands in `packages/learning/`: about 2,200 lines with 1,700 lines of tests | 130 tests pass at `f348edc`; CI is green on Linux and Windows |
-| Skills | `learning:explain` teaches and writes nothing; since [#6](https://github.com/tjentic/learning-standards/pull/6) it teaches nothing while an agent builds, offers a lesson on the finished change and gives it in a new session, in chunks of at most three concepts, with no prerequisite lessons ([#5](https://github.com/tjentic/learning-standards/pull/5)). `learning:quiz` asks, judges and records, and offers one debrief after each chunk | `plugins/learning/` at `3c627a9`, which the marketplace pins, and #6 |
+| Skills | `learning:explain` teaches and writes nothing; since [#6](https://github.com/tommystandards/learning-standards/pull/6) it teaches nothing while an agent builds, offers a lesson on the finished change and gives it in a new session, in chunks of at most three concepts, with no prerequisite lessons ([#5](https://github.com/tommystandards/learning-standards/pull/5)). `learning:quiz` asks, judges and records, and offers one debrief after each chunk | `plugins/learning/` at `3c627a9`, which the marketplace pins, and #6 |
 | Rust map | 24 concepts, 55 checks, seven areas, and a teaching guide that bridges from C++ and C# | rust-standards at `263f041` |
 | Tommy's record | His private `learning` repository holds `rust.toml` with its header and no events, and a verify workflow pinned to `ef83cf5` | Read through `gh` |
 | A dry run | `learning next rust` printed `cargo-basics`, its two checks and the teaching guide | Run through `uvx` |
 | TJentic's selection | TJentic selects `learning@tjentic` | [tjentic#36](https://github.com/tjentic/tjentic/pull/36), merged 30 Nov |
-| "TJentic's current quiz" | Not in TJentic. It was personal-standards' `explain-and-quiz` with `learning_progress.py`, which kept `learning-progress.local.md` Git-excluded in one checkout. [personal-standards#6](https://github.com/tjentic/personal-standards/pull/6) replaced it with `learning:quiz` on 29 Nov. No such file exists under `~/projects` on Tommy's Linux machine, so it has nothing to carry over | TJentic `main` searched; personal-standards `42df0b2` and `9bcb6a7` |
+| "TJentic's current quiz" | Not in TJentic. It was personal-standards' `explain-and-quiz` with `learning_progress.py`, which kept `learning-progress.local.md` Git-excluded in one checkout. [personal-standards#6](https://github.com/tommystandards/personal-standards/pull/6) replaced it with `learning:quiz` on 29 Nov. No such file exists under `~/projects` on Tommy's Linux machine, so it has nothing to carry over | TJentic `main` searched; personal-standards `42df0b2` and `9bcb6a7` |
 | Legacy material | TJ Agents' learning repository and the learning skills of its C++ and .NET repositories | [Legacy material](#9-legacy-material) |
 
 ---
@@ -159,7 +159,7 @@ A record has no format number. A header added later would change earlier text, w
 
 ```toml
 subject = "rust"
-map = "tjentic/rust-standards:standards/guide/concepts.toml"
+map = "tommystandards/rust-standards:standards/guide/concepts.toml"
 
 [[event]]
 kind = "met"
@@ -333,7 +333,7 @@ Both commands work from a checkout today: run on 30 Nov against `packages/learni
 
 | Option | Tool version | Library versions | Decision |
 | --- | --- | --- | --- |
-| Today: `uvx --from "git+https://github.com/tjentic/learning-standards#subdirectory=packages/learning" learning` | The publisher's `main`, whatever the skills' pin | Resolved afresh on each machine | Replace |
+| Today: `uvx --from "git+https://github.com/tommystandards/learning-standards#subdirectory=packages/learning" learning` | The publisher's `main`, whatever the skills' pin | Resolved afresh on each machine | Replace |
 | The tool beside the skills, run by its path with constraints | The same commit as the skills | Exactly `uv.lock`'s | Recommended |
 | Publish to PyPI and name the version in each skill | A version written in skill text | Pinned | Rejected: a pin moved by hand |
 
@@ -588,7 +588,7 @@ With TJ, writes move out of the agent's shell. TJ launches each agent shell with
 
 ## 8. Tomorrow morning
 
-Nothing in this design needs to be built first. [#5](https://github.com/tjentic/learning-standards/pull/5) and [#6](https://github.com/tjentic/learning-standards/pull/6), shipped on 30 Nov, changed today's skills so he pastes nothing. While an agent builds in a project that selects learning, it teaches and asks nothing he doesn't ask for. Once the change is finished and verified, `explain` offers a lesson, before the pull request merges. The lesson runs in a new session, in chunks of at most three concepts, in chat and with no prerequisite lessons, and `quiz` offers one debrief question after each chunk. The marketplace pin moves to #6 after it merges. Checked on 30 Nov:
+Nothing in this design needs to be built first. [#5](https://github.com/tommystandards/learning-standards/pull/5) and [#6](https://github.com/tommystandards/learning-standards/pull/6), shipped on 30 Nov, changed today's skills so he pastes nothing. While an agent builds in a project that selects learning, it teaches and asks nothing he doesn't ask for. Once the change is finished and verified, `explain` offers a lesson, before the pull request merges. The lesson runs in a new session, in chunks of at most three concepts, in chat and with no prerequisite lessons, and `quiz` offers one debrief question after each chunk. The marketplace pin moves to #6 after it merges. Checked on 30 Nov:
 
 - TJentic selects `learning@tjentic` ([tjentic#36](https://github.com/tjentic/tjentic/pull/36)), and the marketplace pins it at `3c627a9`, which has #5's `explain` and `quiz`, until #6's pin.
 - His record repository exists with `rust.toml` started from rust-standards and no events.
@@ -672,7 +672,7 @@ reason = "C# testing, not C++"
 
 | Risk | Effect | What is done about it |
 | --- | --- | --- |
-| Without TJ, the agent forgets to offer a lesson, or teaches while it builds | A change merges unexplained, or the build slows | `explain`'s description names finishing a change in a learning project and rules out unasked teaching during the build ([#6](https://github.com/tjentic/learning-standards/pull/6)); L3 makes the offer TJ's job |
+| Without TJ, the agent forgets to offer a lesson, or teaches while it builds | A change merges unexplained, or the build slows | `explain`'s description names finishing a change in a learning project and rules out unasked teaching during the build ([#6](https://github.com/tommystandards/learning-standards/pull/6)); L3 makes the offer TJ's job |
 | An offered lesson goes unanswered | The pull request stays open | Declining the lesson lets it merge |
 | An agent changes who writes the code | It asks him to write code he chose not to, or stops writing | `settings` writes refuse in an agent's shell, no skill edits the file, and TJ's tool has no settings action (L7) |
 | The settings file is missing, unreachable or wrong | `learn` stalls, or asks him to write code | A missing or unreachable file, and a value the tool doesn't know, mean `never` and `learn` carries on; a bad value is refused when set and flagged by `verify` |
@@ -704,7 +704,7 @@ Each step is one pull request that leaves the tests passing, and each reaches le
 
 | # | Repository | Builds | Passes when |
 | --- | --- | --- | --- |
-| 0 | learning-standards | Shipped on 30 Nov: `explain` teaches at most three concepts at a time, with no prerequisite lessons ([#5](https://github.com/tjentic/learning-standards/pull/5)), in a lesson on the finished change, in a new session, and `quiz` offers one debrief per chunk ([#6](https://github.com/tjentic/learning-standards/pull/6)) | Their CI. The teaching itself is observed |
+| 0 | learning-standards | Shipped on 30 Nov: `explain` teaches at most three concepts at a time, with no prerequisite lessons ([#5](https://github.com/tommystandards/learning-standards/pull/5)), in a lesson on the finished change, in a new session, and `quiz` offers one debrief per chunk ([#6](https://github.com/tommystandards/learning-standards/pull/6)) | Their CI. The teaching itself is observed |
 | 1 | rust-standards | The concepts core step 2a uses that the map lacks (below) | `learning check` passes in its CI; each new concept has two to four checks and a question; `learning show rust conversions` prints its checks against a scratch record |
 | 2 | learning-standards | `explain` and `quiz` renamed to `learn` and `tutor`. Nothing else: they keep today's rules and call only commands that exist | The plugin check passes; `git grep -E 'learning:(explain\|quiz)'` finds nothing; fresh Claude and Codex sessions in a scratch repository that selects learning list `learning:learn` and `learning:tutor` and neither old name. Observed: asked "teach me borrowing", Claude loads `learn` |
 | 3a | learning-standards | The [spike](#43-how-a-skill-runs-the-tool). No code moves | The tool runs from an installed plugin's folder in both clients on Linux and Windows, recorded in the pull request |
@@ -724,7 +724,7 @@ Each step is one pull request that leaves the tests passing, and each reaches le
 
 Cases marked *observed* depend on what a model does, such as which skill it loads or how much it teaches. They are run in a native session and recorded in the pull request, but a model's behaviour can't be made pass-or-fail, so they are evidence, not gates. Every other case is a deterministic test or a native check of what a client lists.
 
-Step 0 has shipped. Steps 1 and 2 change no tool code and can land first. 3a comes before 3b, and 3b before 4 to 10. 5 comes before 6a, so that reverting 6a leaves a tool that skips `met`, and 6a merges only once the marketplace pins a commit with step 5, so no session meets a `met` event with a tool that can't skip it. 9d can land any time after 9a, which gives it `LEARNING_READ_ONLY`; until then `learn` offers him no code to write, which is the default. 9c can land any time after 3b; until then `met` records no `where`, and contextual questions are as unguarded as they are today. A person moves the marketplace's pins by hand today ([`2148fd5`](https://github.com/tjentic/marketplace/commit/2148fd510df411e2126d2ef7fbd2500da9c89e54)); TJentic's decision D7 proposes Renovate until TJ opens pin pull requests itself.
+Step 0 has shipped. Steps 1 and 2 change no tool code and can land first. 3a comes before 3b, and 3b before 4 to 10. 5 comes before 6a, so that reverting 6a leaves a tool that skips `met`, and 6a merges only once the marketplace pins a commit with step 5, so no session meets a `met` event with a tool that can't skip it. 9d can land any time after 9a, which gives it `LEARNING_READ_ONLY`; until then `learn` offers him no code to write, which is the default. 9c can land any time after 3b; until then `met` records no `where`, and contextual questions are as unguarded as they are today. A person moves the marketplace's pins by hand today ([`2148fd5`](https://github.com/tommystandards/marketplace/commit/2148fd510df411e2126d2ef7fbd2500da9c89e54)); TJentic's decision D7 proposes Renovate until TJ opens pin pull requests itself.
 
 The concepts step 1 adds, as a proposal for rust-standards to settle in its own pull request. Three more wait for the core step that first uses them, and each is added before that step starts: `generic-types` for `TypedUuid<Message>` in 2b, `trait-objects` for the first port that needs `dyn`, which the core design doesn't plan, and `extension-traits` for the first `#[ext]` in core, where the core design plans none.
 
@@ -753,7 +753,7 @@ The concepts step 1 adds, as a proposal for rust-standards to settle in its own 
 
 ## 13. Python design checklist
 
-The [Python design checklist](https://github.com/tjentic/python-standards/blob/583c211b24356017b4750e9fc858f5113a5d4951/plugins/python/skills/conventions/design-checklist/SKILL.md) applies to the tool. The Rust checklist doesn't: this design writes no Rust, and a port would answer it in its own design.
+The [Python design checklist](https://github.com/tommystandards/python-standards/blob/583c211b24356017b4750e9fc858f5113a5d4951/plugins/python/skills/conventions/design-checklist/SKILL.md) applies to the tool. The Rust checklist doesn't: this design writes no Rust, and a port would answer it in its own design.
 
 | Decision | Answer |
 | --- | --- |
@@ -783,8 +783,8 @@ The [Python design checklist](https://github.com/tjentic/python-standards/blob/5
 | --- | --- | --- | --- | --- |
 | Skill names | `learn` and `tutor`, as TJentic's plan names them | Keep `explain` and `quiz` | One rename across skills and docs | Proposed |
 | Recording exposure | A `met` event that is never evidence | Nothing recorded; counting merged code as knowledge | A status that says only "an agent showed him this" | Proposed |
-| When it teaches | Never unasked while an agent builds. A lesson on the finished change, offered before it merges and given in a new session, with one debrief per chunk | Teaching before each piece of code and asking after it, as [#5](https://github.com/tjentic/learning-standards/pull/5) shipped | A concept explained while its code is being written | Decided by Tommy, 30 Nov 2026; shipped in the skills by [#6](https://github.com/tjentic/learning-standards/pull/6) |
-| Teaching a change | Only the concepts its code uses, at most three taught per chunk, with prerequisites cleared in the warm-up. Shipped in today's skills by [#5](https://github.com/tjentic/learning-standards/pull/5) | Teach every unseen prerequisite first, as `explain` did; a placement test | The guarantee that every prerequisite is taught before it is used | Shipped 30 Nov in the skills; the tool's part proposed |
+| When it teaches | Never unasked while an agent builds. A lesson on the finished change, offered before it merges and given in a new session, with one debrief per chunk | Teaching before each piece of code and asking after it, as [#5](https://github.com/tommystandards/learning-standards/pull/5) shipped | A concept explained while its code is being written | Decided by Tommy, 30 Nov 2026; shipped in the skills by [#6](https://github.com/tommystandards/learning-standards/pull/6) |
+| Teaching a change | Only the concepts its code uses, at most three taught per chunk, with prerequisites cleared in the warm-up. Shipped in today's skills by [#5](https://github.com/tommystandards/learning-standards/pull/5) | Teach every unseen prerequisite first, as `explain` did; a placement test | The guarantee that every prerequisite is taught before it is used | Shipped 30 Nov in the skills; the tool's part proposed |
 | What `next` checks first | Met concepts, then what they need, before anything new | The map's order alone | A strict path through the map | Proposed |
 | Map versioning | Permanent ids, `[[retired]]`, tolerant reading, a map `format` and `map-moved` | Renaming ids with an alias table; relying on GitHub's redirect | Ever renaming an id | Proposed |
 | Record versioning | No format number: new event kinds only, skipped by older tools | A header or a format-marker event | Changing an existing kind's meaning in place | Proposed |
@@ -807,7 +807,7 @@ Each question carries the recommendation an independent review made. On 30 Nov 2
 - **Decided (Tommy, 30 November 2026):** Who writes the code? He writes none by default, and `writes-code` in `settings.toml` says otherwise ([7.4](#74-who-writes-the-code)). His words: "nah i never wanna write code, we should have a configuration option same as toml for this stuff, but i dont want to write code, there should be an option just for learning without me writing code i wanna write fast".
 - **Decided (Tommy, 30 November 2026):** Placement test? None: keep "no placement test" (29 Nov). The warm-up does the same job over the first days, driven by the code.
 - **Decided (Tommy, 30 November 2026):** When does an agent teach? Not while it builds: the stops slow the build, lessons and follow-up questions fill the session's context, and core design code needs the agent focused on getting it right. He wants the complete change to read and ask to revise, so the agent offers a lesson once it is finished ([7.1](#71-the-procedure)).
-- **Decided (Tommy, 30 November 2026):** How often may `tutor` interrupt? Never unasked while an agent builds. In a lesson, once per chunk, with Skip offered. It replaces one question per piece of code, which [#5](https://github.com/tjentic/learning-standards/pull/5) shipped.
+- **Decided (Tommy, 30 November 2026):** How often may `tutor` interrupt? Never unasked while an agent builds. In a lesson, once per chunk, with Skip offered. It replaces one question per piece of code, which [#5](https://github.com/tommystandards/learning-standards/pull/5) shipped.
 - **Decided (Tommy, 30 November 2026):** Daily budget? Start at 5 while the warm-up backlog exists, then the tool's 10.
 - **Decided (Tommy, 30 November 2026):** With `second-use`, does code he writes himself count as evidence? No. Questions about it do. It matters only if he chooses `second-use`.
 - **Decided (Tommy, 30 November 2026):** Where is the plugin selected? Keep `learning@tjentic` in TJentic's shared settings now, and move it to his personal layer once TJ reads that layer.
@@ -828,11 +828,11 @@ Still open:
 
 | Date | Change |
 | --- | --- |
-| 29 Nov 2026 | Agreed and built: `explain` and `quiz`, the TOML map and event log, FSRS through py-fsrs, the record found through `gh`, six decisions ([#1](https://github.com/tjentic/learning-standards/pull/1) to [#3](https://github.com/tjentic/learning-standards/pull/3)) |
+| 29 Nov 2026 | Agreed and built: `explain` and `quiz`, the TOML map and event log, FSRS through py-fsrs, the record found through `gh`, six decisions ([#1](https://github.com/tommystandards/learning-standards/pull/1) to [#3](https://github.com/tommystandards/learning-standards/pull/3)) |
 | 30 Nov 2026 | Proposed: the page moves to `docs/design/learning-system/`; `learn` and `tutor`; the `met` event and status; the new `next` order; `gaps` with its warm-up list, `met`, `map-moved`, `import` and `--version`; teaching only what a piece's code uses, shipped in the skills by #5; map versioning and a map `format`, with no record format; raw reads for records over 1 MB; answers on standard input; the tool beside the skills with constraints and pinned parameters; the work's repository read from its checkout, and nothing kept from one that isn't public; the record found under one other signed-in `gh` account; `LEARNING_READ_ONLY`; `verify.toml` for a reverted break; teaching during implementation; TJ's cases L1 to L6; the C++ import method; the library survey repeated with Rust candidates |
 | 30 Nov 2026, decided by Tommy | He writes no code. A `writes-code` setting in `settings.toml`, `never` by default, replaces the proposal that he write the second use of each new pattern; `second-use` keeps that proposal as an option. Changed: [3.6](#36-the-settings-file), [7.4](#74-who-writes-the-code), the Rust port and the evidence questions, the decisions, and build step 9d, which adds `learning settings`; L7 added |
 | 30 Nov 2026, decided by Tommy | He accepted every remaining recommendation in [15](#15-questions-decided) as recommended: no placement test, one debrief per piece, a daily budget of 5 then 10, no evidence from code he writes, the plugin selected in shared settings for now, the Rust port later and by an agent, Renovate and D7, and nothing recorded from private repositories |
-| 30 Nov 2026, decided by Tommy | An agent no longer teaches while it builds. It offers a lesson on the finished change, before it merges, given in a new session with one debrief per chunk of at most three taught concepts; shipped in the skills by [#6](https://github.com/tjentic/learning-standards/pull/6). Changed: [7](#7-teaching-after-implementation), [tomorrow morning](#8-tomorrow-morning), build steps 0, 2, 7 and 9d, and L1, L2, L3, L5 and L7 |
+| 30 Nov 2026, decided by Tommy | An agent no longer teaches while it builds. It offers a lesson on the finished change, before it merges, given in a new session with one debrief per chunk of at most three taught concepts; shipped in the skills by [#6](https://github.com/tommystandards/learning-standards/pull/6). Changed: [7](#7-teaching-after-implementation), [tomorrow morning](#8-tomorrow-morning), build steps 0, 2, 7 and 9d, and L1, L2, L3, L5 and L7 |
 
 </details>
 
@@ -856,4 +856,4 @@ Not verified: how either client invokes the renamed skills, running the tool fro
 | Golden replay | A checked-in record whose derived schedules a test compares with checked-in values |
 | `writes-code` | His setting for whether he writes any code: `never`, the default, or `second-use` |
 
-Sources, read 30 Nov 2026: [TJentic plan, Learning and tutoring](https://github.com/tjentic/tjentic/blob/648f0a485bcbb4b3359a840fd83553a9a21c2e55/plans/migration/PLAN.md#learning-and-tutoring); [TJentic vision and principles](https://github.com/tjentic/tjentic/blob/81f742870e957ac693cd8d2d48485f7047233ebd/docs/vision/README.md) and [core design](https://github.com/tjentic/tjentic/blob/81f742870e957ac693cd8d2d48485f7047233ebd/docs/architecture/README.md) on `docs/core-design`; [migration sources](https://github.com/tjentic/tjentic/blob/81f742870e957ac693cd8d2d48485f7047233ebd/plans/migration/SOURCES.md); the [Rust concept map](https://github.com/tjentic/rust-standards/blob/263f0415132214dea3b9444e835e6e10d102e045/standards/guide/concepts.toml) and [teaching guide](https://github.com/tjentic/rust-standards/blob/263f0415132214dea3b9444e835e6e10d102e045/standards/guide/teaching.md); tj-agents/learning@22d3ea2; tj-agents/cpp@5b116c4; tj-agents/dotnet at `8aadd89` (private); [py-fsrs](https://github.com/open-spaced-repetition/py-fsrs); [fsrs-rs](https://github.com/open-spaced-repetition/fsrs-rs); the registries and repositories in [5.2](#52-spaced-repetition-libraries).
+Sources, read 30 Nov 2026: [TJentic plan, Learning and tutoring](https://github.com/tjentic/tjentic/blob/648f0a485bcbb4b3359a840fd83553a9a21c2e55/plans/migration/PLAN.md#learning-and-tutoring); [TJentic vision and principles](https://github.com/tjentic/tjentic/blob/81f742870e957ac693cd8d2d48485f7047233ebd/docs/vision/README.md) and [core design](https://github.com/tjentic/tjentic/blob/81f742870e957ac693cd8d2d48485f7047233ebd/docs/architecture/README.md) on `docs/core-design`; [migration sources](https://github.com/tjentic/tjentic/blob/81f742870e957ac693cd8d2d48485f7047233ebd/plans/migration/SOURCES.md); the [Rust concept map](https://github.com/tommystandards/rust-standards/blob/263f0415132214dea3b9444e835e6e10d102e045/standards/guide/concepts.toml) and [teaching guide](https://github.com/tommystandards/rust-standards/blob/263f0415132214dea3b9444e835e6e10d102e045/standards/guide/teaching.md); tj-agents/learning@22d3ea2; tj-agents/cpp@5b116c4; tj-agents/dotnet at `8aadd89` (private); [py-fsrs](https://github.com/open-spaced-repetition/py-fsrs); [fsrs-rs](https://github.com/open-spaced-repetition/fsrs-rs); the registries and repositories in [5.2](#52-spaced-repetition-libraries).

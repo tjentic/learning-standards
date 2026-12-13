@@ -12,12 +12,12 @@ Ask Claude to quiz you on a concept, or invoke `/learning:quiz`.
 
 ## Install from the marketplace
 
-Every tjentic plugin is installed from one marketplace, `tjentic/marketplace`, as `<name>@tjentic`. The marketplace pins the commit of each plugin, so you get the version it has reviewed.
+Every tjentic plugin is installed from one marketplace, `tommystandards/marketplace`, as `<name>@tjentic`. The marketplace pins the commit of each plugin, so you get the version it has reviewed.
 
 **Claude Code.**
 
 ```sh
-claude plugin marketplace add tjentic/marketplace
+claude plugin marketplace add tommystandards/marketplace
 claude plugin install learning@tjentic --scope local
 ```
 
@@ -26,7 +26,7 @@ Open a fresh session in the project.
 **Codex.**
 
 ```sh
-codex plugin marketplace add tjentic/marketplace
+codex plugin marketplace add tommystandards/marketplace
 codex plugin add learning@tjentic
 ```
 
@@ -40,7 +40,7 @@ A project selects the plugin by name only: it declares the `tjentic` marketplace
 {
   "extraKnownMarketplaces": {
     "tjentic": {
-      "source": { "source": "github", "repo": "tjentic/marketplace" }
+      "source": { "source": "github", "repo": "tommystandards/marketplace" }
     }
   },
   "enabledPlugins": { "learning@tjentic": true }
@@ -52,24 +52,24 @@ That is `.claude/settings.json` for Claude Code. For Codex, use `.codex/config.t
 ```toml
 [marketplaces.tjentic]
 source_type = "git"
-source = "https://github.com/tjentic/marketplace.git"
+source = "https://github.com/tommystandards/marketplace.git"
 
 [plugins."learning@tjentic"]
 enabled = true
 ```
 
-`repo-standards apply . --select learning` from [plugin-template](https://github.com/tjentic/plugin-template) writes both files for you.
+`repo-standards apply . --select learning` from [plugin-template](https://github.com/tommystandards/plugin-template) writes both files for you.
 
 ## Register a new plugin
 
-This repository no longer publishes a marketplace of its own. The plugin is listed in [`plugins.toml`](https://github.com/tjentic/marketplace/blob/main/plugins.toml) in `tjentic/marketplace`, which pins the commit clients install.
+This repository no longer publishes a marketplace of its own. The plugin is listed in [`plugins.toml`](https://github.com/tommystandards/marketplace/blob/main/plugins.toml) in `tommystandards/marketplace`, which pins the commit clients install.
 
 ## Install the command for a terminal
 
 The skills fetch the tool from this repository's Git location when `learning` is not on `PATH`. To run `learning` in a plain terminal too, install it:
 
 ```sh
-uv tool install "git+https://github.com/tjentic/learning-standards#subdirectory=packages/learning"
+uv tool install "git+https://github.com/tommystandards/learning-standards#subdirectory=packages/learning"
 learning --help
 ```
 

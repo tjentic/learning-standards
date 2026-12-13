@@ -9,7 +9,7 @@ Teach from the learner's concept map and the language's teaching guide. Only an 
 
 ## Run the tool
 
-Run the `learning` command, or `uvx --from "git+https://github.com/tjentic/learning-standards#subdirectory=packages/learning" learning` when it is not on `PATH`, always with `--json`. The subject is the language, such as `rust`. The tool finds the learner's record repository from their signed-in `gh`. When the subject has no record, tell the learner to run `learning start <subject> OWNER/REPO`.
+Run the `learning` command, or `uvx --from "git+https://github.com/tommystandards/learning-standards#subdirectory=packages/learning" learning` when it is not on `PATH`, always with `--json`. The subject is the language, such as `rust`. The tool finds the learner's record repository from their signed-in `gh`. When the subject has no record, tell the learner to run `learning start <subject> OWNER/REPO`.
 
 ## Teach
 
